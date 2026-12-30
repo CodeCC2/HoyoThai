@@ -122,6 +122,7 @@ body:not(.open) main{display:none}
 @media(max-width:620px){.on{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:520px){.cmp{grid-template-columns:minmax(0,1fr)}.cmp .t,.cmp .en,.cmp strong~strong{grid-column:1}}
 .home{display:inline-flex;align-items:center;min-height:44px;color:var(--dim);font-size:15px}
+.bo{white-space:nowrap}ht-ver .pick button{font-size:15px}
 </style></head><body>
 <div class="app">
 <aside class="side">
@@ -136,6 +137,7 @@ body:not(.open) main{display:none}
 </aside>
 <main id="main" tabindex="-1"></main>
 </div>
+<script src="../auto.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i),X=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -169,16 +171,16 @@ let D=[],mode='one',lv=6,todo=[];
 const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
 let pins=null;try{pins=JSON.parse(store.get('hsr-pins'))}catch{}
 const nopic=new Set();
-const av=c=>nopic.has(c.id)?`<i class="av">${X(TH[c.el])}</i>`:`<img class="av" src="img/${X(c.id)}.webp" data-pic="${X(c.id)}" width="112" height="112" alt="" loading="lazy" decoding="async">`;
+const av=c=>nopic.has(c.id)?`<i class="av">${X(TH[c.el]||c.el)}</i>`:`<img class="av" src="img/${X(c.id)}.webp" data-pic="${X(c.id)}" width="112" height="112" alt="" loading="lazy" decoding="async">`;
 addEventListener('error',e=>{const m=e.target,c=m&&m.dataset&&D.find(c=>c.id===m.dataset.pic);if(c){nopic.add(c.id);m.outerHTML=av(c)}},true);
 const bt=c=>c.b?`<i class="bt">เบต้า ${X(c.b)}</i>`:c.nf?`<i class="bt">Novaflare ${X(c.nf.b)}</i>`:'';
 // Novaflare: เก่า = c.e / c.k เดิม, ใหม่ = c.nf
-const on=(a,b)=>`<div class="on"><div><i>แบบเก่า (ตอนนี้)</i>${a}</div><div><i>แบบใหม่ (เบต้า)</i>${b}</div></div>`;
+let NL=0;const on=(a,b)=>`<div class="on"><div><i>แบบเก่า (${NL?'ก่อนปรับ':'ตอนนี้'})</i>${a}</div><div><i>แบบใหม่ (${NL?'ตัวจริงแล้ว':'เบต้า'})</i>${b}</div></div>`;
 const eh=e=>`<h4>${X(e[0])}</h4>${T(e[1])}`;
 const T=s=>'<ul class="t">'+X(s).split('|').map(l=>'<li>'+l+'</li>').join('')+'</ul>';
 // ฉบับเต็ม: ข้อความอังกฤษต้นฉบับจาก en.json (สร้างด้วย build_en.py) โหลดเมื่อเลือกโหมดนี้
 let F=null,full=store.get('hsr-text')==='en',ferr=false;
-const loadF=()=>{ferr=false;fetch('en.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{F=j;show()}).catch(()=>{ferr=true;show()})};
+const loadF=()=>{ferr=false;Promise.all([fetch('en.json').then(r=>{if(!r.ok)throw 0;return r.json()}),fetch('auto-en.json').then(r=>r.ok?r.json():{}).catch(()=>({}))]).then(([j,a])=>{F=j;F.a=a.c||{};F.t={...j.t,...a.t};show()}).catch(()=>{ferr=true;show()})};
 const sw=()=>`<div class="sw" role="group" aria-label="แบบข้อความ"><button data-tx="th" aria-pressed="${!full}">สรุปไทย</button><button data-tx="en" aria-pressed="${full}">ฉบับเต็ม (EN)</button></div>`;
 const P=d=>d.split('\n').map(l=>'<p>'+X(l).replace(/&#\d+;|[\d.,]*\d%?/g,m=>m[0]==='&'?m:'<b>'+m+'</b>')+'</p>').join('');
 const ed=e=>`<h4>${X(e.n)}</h4>${P(e.d)}`;
@@ -186,7 +188,7 @@ const wait=()=>`<section class="sec">${ferr?'<p class="empty">โหลดข้
 const same=(l,e)=>l&&l.find(x=>x.n.toLowerCase()===e.n.toLowerCase());
 function fullOne(c){
  if(!F)return wait();
- const f=F.c[c.id];if(!f)return '<section class="sec"><p class="empty">ยังไม่มีข้อความเต็มของตัวนี้</p></section>';
+ const f=F.a[c.id]||F.c[c.id];if(!f)return '<section class="sec"><p class="empty">ยังไม่มีข้อความเต็มของตัวนี้</p></section>';
  const nf=f.nf,ty=e=>`<small>${e.t==='Global'?'ได้ผลเมื่อมีตัวนี้ในบัญชีหรือในทีม':X(e.t)}${e.g?' · '+X(e.g):''}${e.l?' · Lv.'+e.l:''}</small>`;
  const pair=(e,l,h)=>{const n=same(l,e);return n&&n.d!==e.d?h+on(P(e.d),P(n.d)):h+P(e.d)};
  const card=(e,l)=>`<div class="k en" lang="en">${pair(e,l,`${e.t==='Trace'?'':ty(e)}<h4>${X(e.n)}</h4>`)}</div>`;
@@ -202,11 +204,11 @@ const hit=()=>{const q=$('q').value.trim().toLowerCase(),e=$('fe').value,p=$('fp
  return D.filter(c=>(!q||(c.n+' '+(c.a||'')+' '+c.id+(c.nf?' novaflare โนวาแฟลร์':'')+(has(c)?' เบต้าเก่า':'')).toLowerCase().includes(q))&&(!e||c.el===e)&&(!p||c.p===p)&&(!only||has(c)))};
 function list(){
  const h=hit(),mine=h.filter(c=>pins.includes(c.id)),nova=h.filter(c=>c.nf&&!pins.includes(c.id)),rest=h.filter(c=>!c.b&&!c.nf&&!pins.includes(c.id)),beta=h.filter(c=>c.b&&!pins.includes(c.id)),cur=id();
- const r=c=>`<button class="c" data-el="${X(c.el)}" data-id="${X(c.id)}" aria-current="${c.id===cur&&mode==='one'}">${av(c)}<div><b>${X(c.n)}</b><span><i class="bd">${X(TH[c.el])}</i>${X(c.p)}${bt(c)}${has(c)?`<i class="bo">เบต้าเก่า V${c.o[1][0]} ถึง V${c.o[1].at(-1)}</i>`:''}</span></div></button>`;
- $('list').innerHTML=(mine.length?'<h2>ตัวที่ปักไว้</h2>'+mine.map(r).join(''):'')+(beta.length?'<h2>เบต้า ยังไม่ปล่อย</h2>'+beta.map(r).join(''):'')+(nova.length?'<h2>ได้ Novaflare ใน 5.0 (เบต้า)</h2>'+nova.map(r).join(''):'')+(rest.length?'<h2>ทั้งหมด</h2>'+rest.map(r).join(''):'')+(h.length?'':'<p class="empty">ไม่เจอตัวนี้ ลองพิมพ์ชื่อภาษาอังกฤษ</p>');
+ const r=c=>`<button class="c" data-el="${X(c.el)}" data-id="${X(c.id)}" aria-current="${c.id===cur&&mode==='one'}">${av(c)}<div><b>${X(c.n)}</b><span><i class="bd">${X(TH[c.el]||c.el)}</i>${X(c.p)}${bt(c)}${HT.tag(c)}${has(c)?`<i class="bo">เบต้าเก่า V${c.o[1][0]} ถึง V${c.o[1].at(-1)}</i>`:''}</span></div></button>`;
+ $('list').innerHTML=(mine.length?'<h2>ตัวที่ปักไว้</h2>'+mine.map(r).join(''):'')+(beta.length?'<h2>เบต้า ยังไม่ปล่อย</h2>'+beta.map(r).join(''):'')+(nova.length?'<h2>ได้ Novaflare ใน 5.0</h2>'+nova.map(r).join(''):'')+(rest.length?'<h2>ทั้งหมด</h2>'+rest.map(r).join(''):'')+(h.length?'':'<p class="empty">ไม่เจอตัวนี้ ลองพิมพ์ชื่อภาษาอังกฤษ</p>');
  $('count').textContent='มีข้อมูลแล้ว '+D.filter(c=>!c.b).length+' ตัว และเบต้าอีก '+D.filter(c=>c.b).length+' ตัว';
 }
-const foot=()=>full&&(mode==='one'&&!bv||mode==='cmp')?`<div class="foot"><p>ข้อความอังกฤษเป็นข้อความต้นฉบับในเกมเวอร์ชัน 4.8 คัดจากไฟล์ข้อมูลเกมโดยตรง (DimbreathBot/TurnBasedGameData) เลขเติมที่ Lv.10 ส่วน Basic กับ Memosprite ที่ Lv.6 ถ้ามี E3 หรือ E5 เลขจริงจะสูงกว่านี้</p><p>ตัวเบต้า 5.0 จากไฟล์ข้อมูลเบต้า (FortOfFans/HSRMaps) และแบบใหม่ของ Novaflare จาก gachabase ทั้งคู่เป็น build 4.8.51 ยังไม่ปล่อยจริง ข้อความและค่าอาจเปลี่ยน</p><p>ข้อความและรูปตัวละคร © COGNOSPHERE / HoYoverse</p></div>`:`<div class="foot">${todo.length?`<p>ยังไม่ได้ใส่ ${todo.length} ตัว: ${X(todo.join(', '))}</p>`:''}<p>เขียนสรุปใหม่จากข้อมูลสกิลบน Prydwen เวอร์ชัน 4.8 (Astra Yao จาก nanoka) เลขสกิลอยู่ที่ Lv.10 (Basic กับ Memosprite Lv.6)</p><p>ตัวที่ติดป้ายเบต้า 5.0 มาจาก gachabase (build 4.8.51) ยังไม่ปล่อยจริง ค่าอาจเปลี่ยนก่อนปล่อย</p><p>แบบใหม่ของตัวที่ได้ Novaflare 5.0 เทียบจาก gachabase (build 4.7.55 กับ 4.8.51)</p><p>เบต้าเก่าเก็บตั้งแต่ 4.1 จาก gachabase เวอร์ชันส่วนใหญ่ประกอบกลับจากหน้าเทียบระหว่างเวอร์ชัน อาจมีจุดที่ตกหล่น ไม่มีข้อมูล Light Cone</p><p>รูปตัวละครจาก HoYoWiki © COGNOSPHERE / HoYoverse</p></div>`;
+const foot=()=>foot0()+HT.foot(),foot0=()=>full&&(mode==='one'&&!bv||mode==='cmp')?`<div class="foot"><p>ข้อความอังกฤษเป็นข้อความต้นฉบับในเกมเวอร์ชัน 4.8 คัดจากไฟล์ข้อมูลเกมโดยตรง (DimbreathBot/TurnBasedGameData) เลขเติมที่ Lv.10 ส่วน Basic กับ Memosprite ที่ Lv.6 ถ้ามี E3 หรือ E5 เลขจริงจะสูงกว่านี้</p><p>ตัวเบต้า 5.0 จากไฟล์ข้อมูลเบต้า (FortOfFans/HSRMaps) และแบบใหม่ของ Novaflare จาก gachabase ทั้งคู่เป็น build 4.8.51 ยังไม่ปล่อยจริง ข้อความและค่าอาจเปลี่ยน</p><p>ข้อความและรูปตัวละคร © COGNOSPHERE / HoYoverse</p></div>`:`<div class="foot">${todo.length?`<p>ยังไม่ได้ใส่ ${todo.length} ตัว: ${X(todo.join(', '))}</p>`:''}<p>เขียนสรุปใหม่จากข้อมูลสกิลบน Prydwen เวอร์ชัน 4.8 (Astra Yao จาก nanoka) เลขสกิลอยู่ที่ Lv.10 (Basic กับ Memosprite Lv.6)</p><p>ตัวที่ติดป้ายเบต้า 5.0 มาจาก gachabase (build 4.8.51) ยังไม่ปล่อยจริง ค่าอาจเปลี่ยนก่อนปล่อย</p><p>แบบใหม่ของตัวที่ได้ Novaflare 5.0 เทียบจาก gachabase (build 4.7.55 กับ 4.8.51)</p><p>เบต้าเก่าเก็บตั้งแต่ 4.1 จาก gachabase เวอร์ชันส่วนใหญ่ประกอบกลับจากหน้าเทียบระหว่างเวอร์ชัน อาจมีจุดที่ตกหล่น ไม่มีข้อมูล Light Cone</p><p>รูปตัวละครจาก HoYoWiki © COGNOSPHERE / HoYoverse</p></div>`;
 // เบต้าเก่า: old.json (สร้างด้วย build.py จาก beta/<แพตช์>/v<N>.json) โหลดเมื่อกดเลือกเวอร์ชัน
 let O=null,oerr=false,bv=0,bw=0,bid='';
 const loadO=()=>{oerr=false;fetch('old.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{O=j;show()}).catch(()=>{oerr=true;show()})};
@@ -269,18 +271,18 @@ function oldView(c){
 }
 function one(c){
  if(bid!==c.id){bid=c.id;bv=bw=0}
- const p=pins.includes(c.id);
+ const p=pins.includes(c.id);NL=c.u&&c.u.nl;if(c.auto&&!F&&!ferr&&!loadF.on){loadF.on=1;loadF()}
  return `<div data-el="${X(c.el)}"><header class="hero"><div class="bar"><button class="back" id="back">กลับ</button><button id="calc">คำนวณ SPD</button><button id="pin" aria-pressed="${p}">${p?'เลิกปัก':'ปักไว้บนสุด'}</button></div>
- <div class="who">${av(c)}<h2>${X(c.n)}</h2></div><div class="meta" style="margin-top:10px">${X(TH[c.el])} (${X(c.el)}) · ${X(c.p)} · ${c.r} ดาว</div><div class="meta">อัลติ ${/^\d+$/.test(c.en)?'Energy '+c.en:X(c.en)} · SPD พื้นฐาน ${c.spd}</div><p>${X(c.s)}</p>${c.b?`<div class="beta">ข้อมูลเบต้า ${X(c.b)} (V1) ยังไม่ปล่อยจริง สกิลและตัวเลขอาจเปลี่ยน</div>`:''}${c.nf?`<div class="beta">ได้ Novaflare ในเบต้า ${X(c.nf.b)} (V1) ${Object.keys(c.nf.e).length?'ปรับ '+Object.keys(c.nf.e).map(i=>'E'+X(i)).join(' กับ ')+' และสกิล':'ปรับแต่สกิล E ทุกอันเหมือนเดิม'} จุดที่ปรับมีแบบเก่ากับแบบใหม่ให้เทียบ ของใหม่ยังไม่ปล่อยจริงและอาจเปลี่ยน</div>`:''}</header>${picker(c)}${sw()}${bv?oldView(c)+foot()+'</div>':(full?fullOne(c)+foot()+'</div>':`<section class="sec"><h3>Eidolon</h3>${c.e.map((e,i)=>typeof e==='string'
+ <div class="who">${av(c)}<h2>${X(c.n)}</h2></div><div class="meta" style="margin-top:10px">${X(TH[c.el]||c.el)} (${X(c.el)}) · ${X(c.p)} · ${c.r} ดาว</div><div class="meta">อัลติ ${/^\d+$/.test(c.en)?'Energy '+c.en:X(c.en)} · SPD พื้นฐาน ${c.spd}</div><p>${X(c.s)}</p>${c.b?`<div class="beta">ข้อมูลเบต้า ${X(c.b)} (V${c.u&&c.u.v||1}) ยังไม่ปล่อยจริง สกิลและตัวเลขอาจเปลี่ยน</div>`:''}${NL?`<div class="beta">ได้ Novaflare แล้วในแพตช์ ${X(NL)} จุดที่ปรับมีแบบเก่ากับแบบใหม่ให้เทียบ</div>`:c.nf?`<div class="beta">ได้ Novaflare ในเบต้า ${X(c.nf.b)} (V${c.u&&c.u.nf?c.u.nf.v:1}) ${Object.keys(c.nf.e).length?'ปรับ '+Object.keys(c.nf.e).map(i=>'E'+X(i)).join(' กับ ')+' และสกิล':'ปรับแต่สกิล E ทุกอันเหมือนเดิม'} จุดที่ปรับมีแบบเก่ากับแบบใหม่ให้เทียบ ของใหม่ยังไม่ปล่อยจริงและอาจเปลี่ยน</div>`:''}</header>${picker(c)}${HT.top(c)}${c.auto?'':sw()}${bv?oldView(c)+foot()+'</div>':(full||c.auto?fullOne(c)+foot()+'</div>':`<section class="sec"><h3>Eidolon</h3>${c.e.map((e,i)=>typeof e==='string'
   ?`<div class="e lv"><b>E${i+1}</b><p>เลเวลสกิลเพิ่ม: ${X(e)}</p></div>`
   :`<div class="e"><b>E${i+1}</b><div>${c.nf&&c.nf.e[i+1]?on(eh(e),eh(c.nf.e[i+1])):eh(e)}</div></div>`).join('')}${c.nf&&c.nf.n?`<p class="note">${X(c.nf.n)}</p>`:''}${c.note?`<p class="note">${X(c.note)}</p>`:''}</section>
  <section class="sec"><h3>สกิล</h3><p class="hint">เลขที่ Lv.10 (Basic กับ Memosprite Lv.6)</p>${c.nf?`<div class="k"><h4>ใหม่จาก Novaflare (เบต้า)</h4>${T(c.nf.a)}</div>`:''}${c.k.map((k,i)=>`<div class="k"><h4>${X(k[0])}</h4>${c.nf&&c.nf.k[i]?on(T(k[1]),T(c.nf.k[i])):T(k[1])}</div>`).join('')}</section>${foot()}</div>`)}`;
 }
 const cmp=()=>`<section class="sec"><h3>เทียบ E${lv} ทุกตัว</h3><div class="pick">${[1,2,3,4,5,6].map(n=>`<button data-lv="${n}" aria-pressed="${n===lv}">E${n}</button>`).join('')}</div>${sw()}<div style="height:12px"></div>
- ${full?fullCmp():hit().map(c=>{const e=c.e[lv-1],s=typeof e==='string';return `<button class="cmp" data-el="${X(c.el)}" data-id="${X(c.id)}"><span class="nm">${av(c)}<span><b>${X(c.n)}</b>${c.b?'<br>'+bt(c):''}</span></span><strong>${s?'เลเวลสกิล: '+X(e):X(e[0])}</strong>${s?'':T(e[1])}${c.nf&&c.nf.e[lv]?`<strong>แบบใหม่ (เบต้า): ${X(c.nf.e[lv][0])}</strong>${T(c.nf.e[lv][1])}`:''}</button>`}).join('')||'<p class="empty">ไม่มีตัวที่ตรงกับตัวกรอง</p>'}</section>${foot()}`;
+ ${full?fullCmp():hit().map(c=>{const e=c.e[lv-1],s=typeof e==='string';return `<button class="cmp" data-el="${X(c.el)}" data-id="${X(c.id)}"><span class="nm">${av(c)}<span><b>${X(c.n)}</b>${c.b?'<br>'+bt(c):''}</span></span><strong>${s?'เลเวลสกิล: '+X(e):X(e[0])}</strong>${s?'':e[1]?T(e[1]):'<span>ยังไม่มีสรุปไทย</span>'}${c.nf&&c.nf.e[lv]?`<strong>แบบใหม่ (${c.u&&c.u.nl?'ตัวจริงแล้ว':'เบต้า'}): ${X(c.nf.e[lv][0])}</strong>${T(c.nf.e[lv][1])}`:''}</button>`}).join('')||'<p class="empty">ไม่มีตัวที่ตรงกับตัวกรอง</p>'}</section>${foot()}`;
 function fullCmp(){
  if(!F)return wait();
- return hit().map(c=>{const f=F.c[c.id],e=f&&f.e[lv-1],n=f&&f.nf&&f.nf.e[lv-1];return `<button class="cmp" data-el="${X(c.el)}" data-id="${X(c.id)}"><span class="nm">${av(c)}<span><b>${X(c.n)}</b>${c.b?'<br>'+bt(c):''}</span></span>${e?`<strong lang="en">${X(e.n)}</strong><div class="en" lang="en">${P(e.d)}</div>${n&&n.d!==e.d?`<strong>แบบใหม่ (เบต้า)</strong><div class="en" lang="en">${P(n.d)}</div>`:''}`:'<strong>ยังไม่มีข้อความเต็ม</strong>'}</button>`}).join('')||'<p class="empty">ไม่มีตัวที่ตรงกับตัวกรอง</p>';
+ return hit().map(c=>{const f=F.a[c.id]||F.c[c.id],e=f&&f.e[lv-1],n=f&&f.nf&&f.nf.e[lv-1];return `<button class="cmp" data-el="${X(c.el)}" data-id="${X(c.id)}"><span class="nm">${av(c)}<span><b>${X(c.n)}</b>${c.b?'<br>'+bt(c):''}</span></span>${e?`<strong lang="en">${X(e.n)}</strong><div class="en" lang="en">${P(e.d)}</div>${n&&n.d!==e.d?`<strong>แบบใหม่ (เบต้า)</strong><div class="en" lang="en">${P(n.d)}</div>`:''}`:'<strong>ยังไม่มีข้อความเต็ม</strong>'}</button>`}).join('')||'<p class="empty">ไม่มีตัวที่ตรงกับตัวกรอง</p>';
 }
 const gl=()=>`<section class="sec"><h3>ศัพท์ที่ใช้ในหน้านี้</h3><dl>${G.map(g=>`<dt>${X(g[0])}</dt><dd>${X(g[1])}</dd>`).join('')}</dl></section>${foot()}`;
 // ---- คำนวณ SPD
@@ -377,8 +379,8 @@ $('fo').onclick=()=>{only=!only;$('fo').setAttribute('aria-pressed',only);if(mod
 $('q').oninput=$('fe').onchange=$('fp').onchange=()=>{if(mode==='cmp')show();else list()};
 addEventListener('hashchange',()=>{mode='one';show(1)});
 $('fe').innerHTML+=EL.map(x=>`<option value="${x}">${TH[x]} (${x})</option>`).join('');$('fp').innerHTML+=PA.map(x=>`<option>${x}</option>`).join('');
-Promise.all([fetch('chars.json').then(r=>r.json()),fetch('old-index.json').then(r=>r.ok?r.json():{}).catch(()=>({}))]).then(([j,old])=>{
- todo=j.filter(c=>c.todo).map(c=>c.n);D=j.filter(c=>!c.todo);for(const c of D)if(old[c.id])c.o=old[c.id];
+Promise.all([Promise.all([fetch('chars.json').then(r=>r.json()),HT.load()]),fetch('old-index.json').then(r=>r.ok?r.json():{}).catch(()=>({}))]).then(([[j,auto],old])=>{
+ todo=j.filter(c=>c.todo).map(c=>c.n);D=HT.merge(j.filter(c=>!c.todo),auto);for(const c of D)if(old[c.id])c.o=old[c.id];
  // รุ่นแรกเติม base ไว้ให้ในช่อง SPD เอาออกครั้งเดียว เลขที่ใส่เองอยู่ครบ
  if(S.v!==2){for(const c of D)if(S.by[c.id]&&num(S.by[c.id].st)===c.spd)S.by[c.id].st='';S.v=2}
  pins=Array.isArray(pins)?pins:D.filter(c=>c.pin).map(c=>c.id);if(full)loadF();show();

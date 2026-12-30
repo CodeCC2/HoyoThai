@@ -113,6 +113,7 @@ body:not(.open) main{display:none}
 .sec>h4{margin:18px 0 6px;font-size:15px;font-weight:600;color:var(--dim)}
 .cmp .en{grid-column:2}@media(max-width:520px){.cmp .en{grid-column:1}}
 .home{display:inline-flex;align-items:center;min-height:44px;color:var(--dim);font-size:15px}
+.bo{white-space:nowrap}ht-ver .pick button{font-size:15px}
 </style></head><body>
 <div class="app">
 <aside class="side">
@@ -127,6 +128,7 @@ body:not(.open) main{display:none}
 </aside>
 <main id="main" tabindex="-1"></main>
 </div>
+<script src="../auto.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i),X=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -164,14 +166,14 @@ const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k
 let pins=null;try{pins=JSON.parse(store.get('zzz-pins'))}catch{}
 if(!Array.isArray(pins))pins=PIN;
 const nopic=new Set();
-const av=c=>nopic.has(c.id)?`<i class="av">${X(TH[c.el])}</i>`:`<img class="av" src="img/${X(c.id)}.webp" data-pic="${X(c.id)}" width="112" height="112" alt="" loading="lazy" decoding="async">`;
+const av=c=>nopic.has(c.id)?`<i class="av">${X(TH[c.el]||c.el)}</i>`:`<img class="av" src="img/${X(c.id)}.webp" data-pic="${X(c.id)}" width="112" height="112" alt="" loading="lazy" decoding="async">`;
 addEventListener('error',e=>{const m=e.target,c=m&&m.dataset&&D.find(c=>c.id===m.dataset.pic);if(c){nopic.add(c.id);m.outerHTML=av(c)}},true);
 const bt=c=>c.b?`<i class="bt">${X(c.b[0])}</i>`:'';
 const T=s=>'<ul class="t">'+X(s).split('|').map(l=>'<li>'+l+'</li>').join('')+'</ul>';
 // ฉบับเต็มภาษาอังกฤษ: en.json (build_en.py) โหลดเมื่อกดสลับ
 let F=null,ferr=false,full=store.get('zzz-text')==='en';
-let BE={};
-const loadF=()=>{ferr=false;Promise.all(['en.json','beta-en.json'].map(u=>fetch(u).then(r=>{if(!r.ok)throw 0;return r.json()}))).then(j=>{[F,BE]=j}).catch(()=>{ferr=true}).then(()=>show())};
+let BE={},FA={};
+const loadF=()=>{ferr=false;Promise.all([...['en.json','beta-en.json'].map(u=>fetch(u).then(r=>{if(!r.ok)throw 0;return r.json()})),fetch('auto-en.json').then(r=>r.ok?r.json():{}).catch(()=>({}))]).then(j=>{[F,BE]=j;FA=j[2].c||{}}).catch(()=>{ferr=true}).then(()=>show())};
 const sw=()=>`<div class="sw" role="group" aria-label="แบบข้อความ"><button data-tx="th" aria-pressed="${!full}">สรุปไทย</button><button data-tx="en" aria-pressed="${full}">ฉบับเต็ม (EN)</button></div>`;
 const P=s=>'<div class="en" lang="en">'+X(s).split('\n').map(l=>'<p>'+l.replace(/\[(A|E|EX|dodge|switch|Ult)\]/g,(_,k)=>'<kbd>'+KEY[k]+'</kbd>')+'</p>').join('')+'</div>';
 const wait=()=>`<section class="sec">${ferr?'<p class="empty">โหลดฉบับเต็มไม่ขึ้น</p><div class="pick ver"><button data-refull="1">ลองใหม่</button></div>':'<p class="empty">กำลังโหลดฉบับเต็ม</p>'}</section>`;
@@ -182,7 +184,7 @@ const hit=()=>{const q=$('q').value.trim().toLowerCase(),e=$('fe').value,p=$('fp
 const cur=()=>D.find(c=>c.id===id())||D.find(c=>pins.includes(c.id))||D[0];
 function list(){
  const h=hit(),mine=h.filter(c=>pins.includes(c.id)),rest=h.filter(c=>!c.b&&!pins.includes(c.id)),beta=h.filter(c=>c.b&&!pins.includes(c.id)),now=id();
- const r=c=>`<button class="c" data-el="${X(c.el)}" data-id="${X(c.id)}" aria-current="${c.id===now&&mode==='one'}">${av(c)}<div><b>${X(c.n)}</b><span><i class="bd">${X(TH[c.el])}</i>${X(SP[c.sp])} ${X(c.r)}${bt(c)}${has(c)?`<i class="bo">เบต้าเก่า ${X(vr(c))}</i>`:''}</span></div></button>`;
+ const r=c=>`<button class="c" data-el="${X(c.el)}" data-id="${X(c.id)}" aria-current="${c.id===now&&mode==='one'}">${av(c)}<div><b>${X(c.n)}</b><span><i class="bd">${X(TH[c.el]||c.el)}</i>${X(SP[c.sp]||c.sp)} ${X(c.r)}${bt(c)}${HT.tag(c)}${has(c)?`<i class="bo">เบต้าเก่า ${X(vr(c))}</i>`:''}</span></div></button>`;
  const g=(t,l)=>l.length?`<h2>${t}</h2>`+l.map(r).join(''):'';
  $('list').innerHTML=g('ตัวที่ปักไว้',mine)+g('ยังไม่ปล่อย',beta)+g('ทั้งหมด',rest)+(h.length?'':'<p class="empty">ไม่เจอตัวนี้ ลองพิมพ์ชื่อภาษาอังกฤษ</p>');
  const n=D.filter(c=>c.b).length;$('count').textContent=`มีข้อมูลแล้ว ${D.length-n} ตัว และยังไม่ปล่อยอีก ${n} ตัว`;
@@ -276,7 +278,7 @@ function oldEn({c,r,me,to,live,nm,end,V,A,B,lb,diff,eq,sd}){
  ${diff.map(k=>box(lb[k],L?f(k,A):T(A[k]),R?f(k,B):T(B[k]))).join('')}
  ${eq.length?`<details><summary>ส่วนที่สรุปไว้เหมือนกัน ${eq.length} ส่วน</summary>${eq.map(k=>`<div class="k"><h4>${X(lb[k])}</h4>${f(k,A)}</div>`).join('')}</details>`:''}`;
 }
-const foot=()=>`<div class="foot"><p>ยังไม่ได้ใส่: ${X(TODO.join(', '))}</p><p>เขียนสรุปใหม่จากข้อความสกิลในเกมเวอร์ชัน 3.4 ที่เก็บไว้ใน ZZZ Optimizer (frzyc) เทียบกับ Prydwen ส่วน Robin กับ Sunbringer มาจาก Prydwen และ zzz-build.com</p><p>ฉบับเต็ม (EN) คือข้อความอังกฤษในเกมทุกคำ จาก ZZZ Optimizer ยกเว้น Robin, Sunbringer และตัวที่ยังไม่ปล่อย อ่านจาก gachabase ส่วนเบต้าเก่ามีฉบับเต็มแค่ ${Object.keys(BE).map(i=>X((D.find(c=>c.id===i)||{}).n||i)).join(', ')||'Ye Shunguang'} แปลเองจากข้อความจีน</p><p>ตัวที่ยังไม่ปล่อย: Kafka จาก zzz-build.com ตัวอื่นจาก gachabase ใช้เบต้าล่าสุดที่เก็บไว้ ค่าอาจเปลี่ยนก่อนปล่อย</p><p>เบต้าเก่ามี ${D.filter(c=>c.o).length} ตัว ตั้งแต่แพตช์ 1.1 จาก gachabase ต้นทางไม่มีของ 1.0, 1.4 และ 1.6 ส่วน 1.3 มีรอบเดียว และ 1.5 มีแค่ช่วงต้น</p><p>รูปตัวละคร © COGNOSPHERE / HoYoverse</p></div>`;
+const foot=()=>foot0()+HT.foot(),foot0=()=>`<div class="foot"><p>ยังไม่ได้ใส่: ${X(TODO.join(', '))}</p><p>เขียนสรุปใหม่จากข้อความสกิลในเกมเวอร์ชัน 3.4 ที่เก็บไว้ใน ZZZ Optimizer (frzyc) เทียบกับ Prydwen ส่วน Robin กับ Sunbringer มาจาก Prydwen และ zzz-build.com</p><p>ฉบับเต็ม (EN) คือข้อความอังกฤษในเกมทุกคำ จาก ZZZ Optimizer ยกเว้น Robin, Sunbringer และตัวที่ยังไม่ปล่อย อ่านจาก gachabase ส่วนเบต้าเก่ามีฉบับเต็มแค่ ${Object.keys(BE).map(i=>X((D.find(c=>c.id===i)||{}).n||i)).join(', ')||'Ye Shunguang'} แปลเองจากข้อความจีน</p><p>ตัวที่ยังไม่ปล่อย: Kafka จาก zzz-build.com ตัวอื่นจาก gachabase ใช้เบต้าล่าสุดที่เก็บไว้ ค่าอาจเปลี่ยนก่อนปล่อย</p><p>เบต้าเก่ามี ${D.filter(c=>c.o).length} ตัว ตั้งแต่แพตช์ 1.1 จาก gachabase ต้นทางไม่มีของ 1.0, 1.4 และ 1.6 ส่วน 1.3 มีรอบเดียว และ 1.5 มีแค่ช่วงต้น</p><p>รูปตัวละคร © COGNOSPHERE / HoYoverse</p></div>`;
 const STL=[['hp','HP'],['atk','ATK'],['def','DEF'],['impact','Impact'],['cr','CRIT Rate','%'],['cd','CRIT DMG','%'],['am','Anomaly Mastery'],['ap','Anomaly Prof.'],['pen','PEN Ratio','%'],['er','Energy Regen']];
 const num=n=>Number(n).toLocaleString('en-US',{maximumFractionDigits:2});
 function stats(c){
@@ -295,7 +297,7 @@ const thOne=c=>` <section class="sec"><h3>Mindscape</h3>${c.m.map((e,i)=>e?`<div
  ${c.p?`<section class="sec"><h3>Potential</h3><p class="hint">ที่ระดับเต็ม</p>${T(c.p)}</section>`:''}`;
 function fullOne(c){
  if(!F)return wait();
- const f=F[c.id];if(!f)return '<section class="sec"><p class="empty">ตัวนี้ยังไม่มีข้อความอังกฤษ ดูสรุปไทยแทนได้</p></section>';
+ const f=FA[c.id]||F[c.id];if(!f)return '<section class="sec"><p class="empty">ตัวนี้ยังไม่มีข้อความอังกฤษ ดูสรุปไทยแทนได้</p></section>';
  return `<section class="sec"><h3>Mindscape</h3>${f.m.map((e,i)=>`<div class="e"><b>M${i+1}</b><div><h4 lang="en">${X(e[0])}</h4>${P(e[1])}</div></div>`).join('')}</section>
  <section class="sec"><h3>Core Skill</h3><p class="hint">ที่เลเวลสูงสุด</p><div class="k"><h4 lang="en">${X(f.c[0])}</h4>${P(f.c[1])}</div></section>
  <section class="sec"><h3>Additional Ability</h3>${P(f.ab)}</section>
@@ -303,15 +305,15 @@ function fullOne(c){
  ${f.p?`<section class="sec"><h3>Potential</h3><p class="hint">ที่ระดับเต็ม</p>${P(f.p)}</section>`:''}${f.src?`<section class="sec"><p class="note">ข้อความอังกฤษตัวนี้อ่านจาก gachabase (ข้อมูลเกมฝั่งเบต้า 3.5.3)${c.b?' ยังไม่ใช่ฉบับที่ปล่อยจริง':''}</p></section>`:''}`;
 }
 function one(c){
- const p=pins.includes(c.id);
+ const p=pins.includes(c.id);if(c.auto&&!F&&!ferr&&!loadF.on){loadF.on=1;loadF()}
  return `<div data-el="${X(c.el)}"><header class="hero"><div class="bar"><button class="back" id="back">กลับ</button><button id="pin" aria-pressed="${p}">${p?'เลิกปัก':'ปักไว้บนสุด'}</button></div>
- <div class="who">${av(c)}<h2>${X(c.n)}</h2></div><div class="meta" style="margin-top:10px">${X(TH[c.el])} · ${X(SP[c.sp])} · แรงก์ ${X(c.r)}</div>${c.fa?`<div class="meta">${X(c.fa)}</div>`:''}<p>${X(c.s)}</p>${c.b?`<div class="beta">${X(c.b[1])}</div>`:''}</header>${sw()}${picker(c)}${at(1)&&has(c)&&c.o[1].includes(at(1))?oldView(c)+foot()+'</div>':`${full?fullOne(c):thOne(c)}${stats(c)}${c.nt?`<section class="sec">${c.nt.split('|').map(x=>`<p class="note">${X(x)}</p>`).join('')}</section>`:''}${foot()}</div>`}`;
+ <div class="who">${av(c)}<h2>${X(c.n)}</h2></div><div class="meta" style="margin-top:10px">${X(TH[c.el]||c.el)} · ${X(SP[c.sp]||c.sp)} · แรงก์ ${X(c.r)}</div>${c.fa?`<div class="meta">${X(c.fa)}</div>`:''}<p>${X(c.s)}</p>${c.b?`<div class="beta">${X(c.b[1])}</div>`:''}</header>${c.auto?'':sw()}${picker(c)}${HT.top(c)}${at(1)&&has(c)&&c.o[1].includes(at(1))?oldView(c)+foot()+'</div>':`${full||c.auto?fullOne(c):thOne(c)}${stats(c)}${c.nt?`<section class="sec">${c.nt.split('|').map(x=>`<p class="note">${X(x)}</p>`).join('')}</section>`:''}${foot()}</div>`}`;
 }
 const cmp=()=>`<section class="sec"><h3>เทียบ M${lv} ทุกตัว</h3><div class="pick">${[1,2,4,6].map(n=>`<button data-lv="${n}" aria-pressed="${n===lv}">M${n}</button>`).join('')}</div>${sw()}<p class="hint">M3 กับ M5 ทุกตัวได้เลเวลสกิล +2 เหมือนกัน</p>
- ${full?fullCmp():hit().map(c=>{const e=c.m[lv-1];return `<button class="cmp" data-el="${X(c.el)}" data-id="${X(c.id)}"><span class="nm">${av(c)}<span><b>${X(c.n)}</b>${c.b?'<br>'+bt(c):''}</span></span><strong>${X(e[0])}</strong>${T(e[1])}</button>`}).join('')||'<p class="empty">ไม่มีตัวที่ตรงกับตัวกรอง</p>'}</section>${foot()}`;
+ ${full?fullCmp():hit().map(c=>{const e=c.m[lv-1];return `<button class="cmp" data-el="${X(c.el)}" data-id="${X(c.id)}"><span class="nm">${av(c)}<span><b>${X(c.n)}</b>${c.b?'<br>'+bt(c):''}</span></span><strong>${X(e[0])}</strong>${e[1]?T(e[1]):'<span>ยังไม่มีสรุปไทย</span>'}</button>`}).join('')||'<p class="empty">ไม่มีตัวที่ตรงกับตัวกรอง</p>'}</section>${foot()}`;
 function fullCmp(){
  if(!F)return wait();
- return hit().map(c=>{const e=F[c.id]&&F[c.id].m[lv-1];return `<button class="cmp" data-el="${X(c.el)}" data-id="${X(c.id)}"><span class="nm">${av(c)}<span><b>${X(c.n)}</b>${c.b?'<br>'+bt(c):''}</span></span>${e?`<strong lang="en">${X(e[0])}</strong>${P(e[1])}`:'<strong>ยังไม่มีข้อความอังกฤษ</strong>'}</button>`}).join('')||'<p class="empty">ไม่มีตัวที่ตรงกับตัวกรอง</p>';
+ return hit().map(c=>{const f=FA[c.id]||F[c.id],e=f&&f.m[lv-1];return `<button class="cmp" data-el="${X(c.el)}" data-id="${X(c.id)}"><span class="nm">${av(c)}<span><b>${X(c.n)}</b>${c.b?'<br>'+bt(c):''}</span></span>${e?`<strong lang="en">${X(e[0])}</strong>${P(e[1])}`:'<strong>ยังไม่มีข้อความอังกฤษ</strong>'}</button>`}).join('')||'<p class="empty">ไม่มีตัวที่ตรงกับตัวกรอง</p>';
 }
 const gl=()=>`<section class="sec"><h3>ศัพท์ที่ใช้ในหน้านี้</h3><dl>${G.map(g=>`<dt>${X(g[0])}</dt><dd>${X(g[1])}</dd>`).join('')}</dl></section>${foot()}`;
 function show(top){
@@ -343,6 +345,6 @@ $('t1').onclick=()=>{mode='one';show(1)};$('t2').onclick=()=>{mode='cmp';show(1)
 $('q').oninput=$('fe').onchange=$('fp').onchange=()=>{if(mode==='cmp')show();else list()};
 addEventListener('hashchange',()=>{mode='one';show(!stay);stay=0});
 $('fe').innerHTML+=Object.entries(TH).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');$('fp').innerHTML+=Object.entries(SP).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
-fetch('agents.json').then(r=>r.json()).then(j=>{D=j;if(full)loadF();show()}).catch(()=>{$('count').textContent='โหลดข้อมูลไม่ขึ้น ลองรีเฟรชอีกที'});
+Promise.all([fetch('agents.json').then(r=>r.json()),HT.load()]).then(([j,auto])=>{D=HT.merge(j,auto);if(full)loadF();show()}).catch(()=>{$('count').textContent='โหลดข้อมูลไม่ขึ้น ลองรีเฟรชอีกที'});
 }
 </script></body></html>
