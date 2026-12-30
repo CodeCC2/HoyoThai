@@ -25,7 +25,6 @@ GitHub Action [`update.yml`](.github/workflows/update.yml) รันทุกพ
 
 - `index.html` หน้าแรก, `hsr/` กับ `zzz/` หน้าเว็บของแต่ละเกม, `auto.js` ส่วนที่อ่านข้อมูลที่ดึงเอง
 - เขียนมือ: `hsr/chars.json`, `zzz/agents.json` (สรุปไทย), `en.json`, `old.json`, `beta.json`, `beta-en.json`
-- ช่องสรุปบัฟของ ZZZ อยู่ใน `zzz/agents.json` ช่อง `g` เขียนมือเหมือนกัน แถวละ `[M, กลุ่ม, ชื่อบัฟ, ยอดรวม, เงื่อนไข, ยอดก่อนได้ M นี้]` M คือ `0` (ได้เลย) `1` `2` `4` `6` หรือ `p` (Potential) กลุ่มคือ `t` ทั้งทีม `o` เพื่อนบางคน `e` ศัตรูโดน `s` ตัวเอง ตัวที่ไม่มีช่องนี้หน้าเว็บแค่ไม่โชว์กล่อง
 - Action สร้างเอง อย่าแก้มือ: `auto.json`, `auto-en.json`, `ver/`, `data/`
 - `tools/update.py` ดึงและสร้างข้อมูล, `tools/kits.py` แปลงไฟล์ต้นทาง, `tools/check.js` วาดทุกหน้าเช็กก่อนเก็บ, `tools/ids.json` จับคู่เลขตัวละครกับชื่อไฟล์
 
