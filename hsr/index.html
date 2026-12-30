@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HSR ตัวไหนทำไรได้</title>
+<meta name="description" content="Honkai: Star Rail character guide in plain Thai. Search or filter a character, then see what Eidolons E1 to E6, skills and traces do. A compare view lists the same Eidolon level for every character. Dark page coloured by element, made for phone and tablet. Characters getting a Novaflare rework in the 5.0 beta show old and new versions side by side. Characters released since 4.1 also keep their old beta versions (V1, V2, V3 and so on), which can be compared with the live kit with the differences highlighted. A switch shows the full original English in-game text of every skill, trace and Eidolon instead of the Thai summary. An SPD calculator turns stats-page SPD plus in-battle buffs into number of turns per AV.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#151517;--pane:#1d1d20;--up:#2a2a2e;--ink:#f3f1ee;--dim:#b3afa9;--line:#35343a;--el:#b9b4ad}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Anuphan,"Noto Sans Thai",Thonburi,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p,ul{margin:0;padding:0}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;text-align:start}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+[data-el=Wind]{--el:#6fd3a4}[data-el=Lightning]{--el:#c99bf0}[data-el=Ice]{--el:#8ccff2}[data-el=Fire]{--el:#f58a6b}[data-el=Quantum]{--el:#9d9bf5}[data-el=Imaginary]{--el:#f0d470}[data-el=Physical]{--el:#cfcac4}
+.app{display:grid;grid-template-columns:minmax(0,1fr)}
+.side{padding:16px}
+.side h1{font-size:26px;line-height:1.2;font-weight:700}
+.side .sub{color:var(--dim);font-size:14px;margin:2px 0 12px}
+#q{width:100%;height:48px;border-radius:10px;border:1px solid var(--line);background:var(--pane);padding:0 14px;font-size:16px}
+.row{display:flex;gap:8px;margin-top:8px}
+select{flex:1;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--pane);padding:0 10px;font-size:16px}
+.tabs{display:flex;gap:4px;margin-top:12px;background:var(--pane);border-radius:10px;padding:4px}
+.tabs button{flex:1;height:40px;border-radius:7px;text-align:center;color:var(--dim);font-weight:500}
+.tabs [aria-pressed=true]{background:var(--up);color:var(--ink)}
+#list{list-style:none;margin-top:10px}
+#list h2{font-size:14px;font-weight:500;color:var(--dim);padding:12px 0 4px}
+.c{display:grid;grid-template-columns:48px minmax(0,1fr);gap:12px;align-items:center;width:100%;min-height:64px;padding:8px 8px 8px 0;border-bottom:1px solid var(--line)}
+.av{display:block;width:48px;height:48px;border-radius:30%;object-fit:cover;background:var(--up)}
+.bd{display:inline-block;font-style:normal;font-size:13px;font-weight:600;line-height:22px;padding:0 8px;text-align:center;white-space:nowrap;border-radius:6px;color:var(--el);background:var(--up);background:color-mix(in srgb,var(--el) 18%,var(--bg))}
+i.av{font-style:normal;font-size:12px;font-weight:600;line-height:48px;text-align:center;white-space:nowrap;color:var(--el)}
+.c b{font-weight:600;display:block;line-height:1.3;margin-bottom:3px}
+.bt{display:inline-block;font-style:normal;font-size:13px;font-weight:600;line-height:22px;padding:0 8px;border-radius:6px;white-space:nowrap;background:var(--ink);color:#141416}
+.beta{margin-top:12px;padding:10px 12px;border-radius:10px;background:#141416;color:var(--ink);font-size:15px}
+.c span{flex-wrap:wrap}
+.on{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:6px}.on>div{background:var(--pane);border-radius:10px;padding:10px 12px}.on>div+div{background:var(--up)}.on i{display:block;font-style:normal;font-size:13px;font-weight:600;color:var(--dim)}.on>div+div i{color:var(--el)}.on h4{color:var(--ink)}
+.c span{color:var(--dim);font-size:13px;display:flex;gap:8px;align-items:center}
+.c[aria-current=true]{background:var(--up)}
+@media(hover:hover){.c:hover{background:var(--pane)}}
+main{padding:0 0 60px}
+.hero{background:var(--el);color:#141416;padding:16px 16px 20px}
+.hero .bar{display:flex;justify-content:space-between;gap:8px;margin-bottom:10px}
+.hero .bar button{min-height:44px;padding:0 14px;border-radius:10px;background:#1414161f;font-weight:600}
+.who{display:flex;gap:14px;align-items:center}.who .av{width:84px;height:84px;flex:none;background:#14141626}.who i.av{line-height:84px;color:#141416;font-size:16px}
+.hero h2{font-size:clamp(32px,7vw,48px);line-height:1.1;font-weight:700}
+.meta{font-weight:600;margin-top:4px}
+.hero p{margin-top:10px;max-width:62ch;font-weight:500}
+.sec{padding:22px 16px 0;max-width:900px}
+.sec>h3{font-size:20px;font-weight:700;margin-bottom:6px}
+.hint{color:var(--dim);font-size:14px;margin-bottom:6px}
+.e{display:grid;grid-template-columns:52px minmax(0,1fr);gap:10px;padding:14px 0;border-top:1px solid var(--line)}
+.e>b{font-size:30px;line-height:1.1;font-weight:700;color:var(--el)}
+.e h4{margin:0;font-size:18px;line-height:1.4;font-weight:600}
+.e.lv{padding:9px 0}.e.lv>b{font-size:20px;line-height:1.5;opacity:.75}.e.lv p{color:var(--dim);line-height:1.9}
+.t{list-style:none}
+.t li{position:relative;padding-inline-start:15px;margin-top:5px;color:#dcd8d2}
+.t li::before{content:"";position:absolute;inset-inline-start:2px;top:.68em;width:5px;height:5px;border-radius:50%;background:var(--el)}
+.k{padding:12px 0;border-top:1px solid var(--line)}
+.k h4{margin:0;font-size:16px;font-weight:600;color:var(--el)}
+.note{margin-top:14px;padding:12px 14px;background:var(--pane);border-radius:10px;color:var(--dim);font-size:15px}
+.pick{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 6px}
+.pick button{width:48px;height:44px;border-radius:10px;background:var(--up);text-align:center;font-weight:600}
+.pick [aria-pressed=true]{background:var(--ink);color:#141416}
+.cmp{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr);gap:4px 14px;width:100%;padding:12px 0;border-top:1px solid var(--line)}
+.nm{display:flex;gap:10px;align-items:center;align-self:start}.nm .av{width:36px;height:36px;flex:none}.nm i.av{line-height:36px;font-size:10px}
+.cmp b{color:var(--el);font-weight:600;line-height:1.4}.cmp strong{font-weight:600;line-height:1.4}.cmp .t{grid-column:2}.cmp strong~strong{grid-column:2}
+.f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 10px;margin-top:12px;max-width:560px}
+.f label{display:flex;flex-direction:column;justify-content:flex-end;gap:4px;font-size:14px;color:var(--dim)}
+.f .w{grid-column:1/-1}
+.f input,.f select{width:100%;flex:none;height:48px;border-radius:10px;border:1px solid var(--line);background:var(--pane);color:var(--ink);padding:0 12px;font-size:18px}
+.f select{font-size:16px}
+.f .main{color:var(--ink);font-size:16px;font-weight:600}.f .main input{height:56px;font-size:22px;border:2px solid var(--el)}.f .main input::placeholder{font-size:16px;font-weight:400;color:var(--dim)}
+.f .two{display:grid;grid-template-columns:88px minmax(0,1fr);gap:4px 10px;align-items:end}
+.f .base{font-size:16px;font-weight:600;color:var(--dim)}.f .base b{display:flex;align-items:center;height:56px;margin-top:4px;font-size:22px;font-weight:600;color:var(--ink)}
+.f .two small{grid-column:1/-1;font-size:13px;line-height:1.45;color:var(--dim)}
+.f .calc{font-size:15px;line-height:1.5;color:var(--ink)}
+.ax{display:grid;grid-template-columns:minmax(0,1fr) 104px 64px;gap:8px;align-items:center;margin-top:8px;font-size:15px;line-height:1.35}
+.ax small{display:block;font-size:13px;color:var(--dim)}.ax em{font-style:normal;font-size:18px;padding-inline-start:12px}
+.f .ax input,.f .ax select{padding:0 10px}.axh{margin-top:4px;font-size:16px;font-weight:600}.ax.h{font-size:13px;color:var(--dim);margin-top:2px}
+.bo{font-style:normal;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:0 7px;line-height:20px;white-space:nowrap}
+#fo{width:100%;min-height:44px;margin-top:8px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--pane);font-size:15px}
+#fo[aria-pressed=true]{background:var(--ink);color:#141416;font-weight:600}
+.ov{display:flex;align-items:center;gap:10px;margin-top:10px;max-width:420px}.ov select{flex:1}
+.old mark{background:color-mix(in srgb,var(--el) 34%,var(--bg));color:var(--ink);font-weight:600;border-radius:4px;padding:1px 3px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.old mark.w{background:color-mix(in srgb,var(--el) 15%,var(--bg));font-weight:400}.old .on small{margin-bottom:6px}.old .on i em{font-style:normal;font-weight:400}
+.old .k h4{color:var(--ink)}.old .on h4{font-size:16px}.old .on .t li{color:var(--dim)}
+.old details{margin-top:18px;border-top:1px solid var(--line)}.old summary{min-height:48px;padding:12px 0;cursor:pointer;font-weight:600}
+.warn{margin-top:14px;padding:10px 12px;border-radius:10px;background:var(--pane);border:1px solid var(--el);max-width:560px}
+.pick.av4 button{width:auto;padding:0 14px}
+.out{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:16px;max-width:560px}
+.out div{background:var(--pane);border-radius:10px;padding:12px}
+.out b{display:block;font-size:28px;line-height:1.15;font-weight:700;color:var(--el)}
+.out span{display:block;font-size:13px;line-height:1.4;color:var(--dim)}
+.how{margin-top:12px;max-width:560px}.how p{margin-top:4px}
+.av5{width:100%;max-width:560px;border-collapse:collapse;margin-top:14px}
+.av5 th,.av5 td{text-align:start;padding:10px 8px 10px 0;border-top:1px solid var(--line);vertical-align:top;font-weight:400;line-height:1.45}
+.av5 thead th{border:0;color:var(--dim);font-size:13px;padding-block:0 6px}
+.av5 td b{color:var(--el);font-weight:700}.av5 small{display:block;color:var(--dim);font-size:13px}
+dl{margin:0}dt{font-weight:600;margin-top:12px}dd{margin:2px 0 0;color:#dcd8d2}
+.sw{display:flex;gap:4px;max-width:420px;margin:16px 16px 0;background:var(--pane);border-radius:10px;padding:4px}
+.sw button{flex:1;height:44px;border-radius:7px;text-align:center;color:var(--dim);font-weight:600}
+.sw [aria-pressed=true]{background:var(--ink);color:#141416}
+.sec .sw{margin:10px 0 0}
+.en p{margin-top:6px;color:#dcd8d2;line-height:1.65;overflow-wrap:anywhere}.en p b{font-weight:600;color:var(--ink)}
+.k.en h4{font-size:18px;color:var(--ink)}.k.en small{display:block;font-size:13px;font-weight:600;color:var(--el)}
+.cmp .en{grid-column:2}
+.foot{color:var(--dim);font-size:14px;padding:26px 16px 0;max-width:900px}.foot p{margin-top:8px}
+.empty{color:var(--dim);padding:18px 0}
+body.open .side{display:none}
+body:not(.open) main{display:none}
+@media(min-width:860px){
+ .app{grid-template-columns:320px minmax(0,1fr);height:100vh;height:100dvh}
+ .side,main{overflow-y:auto;height:100%}
+ body.open .side{display:block}body:not(.open) main{display:block}
+ .side{border-inline-end:1px solid var(--line)}
+ .hero{padding:26px 32px 28px}.sec,.foot{padding-inline:32px}.sw{margin-inline:32px}
+ .back{visibility:hidden}
+}
+@media(max-width:620px){.on{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.cmp{grid-template-columns:minmax(0,1fr)}.cmp .t,.cmp .en,.cmp strong~strong{grid-column:1}}
+.home{display:inline-flex;align-items:center;min-height:44px;color:var(--dim);font-size:15px}
+</style></head><body>
+<div class="app">
+<aside class="side">
+ <a class="home" href="../">เลือกเกมอื่น</a>
+ <h1>HSR ตัวไหนทำไรได้</h1>
+ <p class="sub" id="count">กำลังโหลดตัวละคร</p>
+ <input id="q" type="search" placeholder="ค้นหาชื่อตัวละคร" aria-label="ค้นหาชื่อตัวละคร" autocomplete="off">
+ <div class="row"><select id="fe" aria-label="ธาตุ"><option value="">ทุกธาตุ</option></select><select id="fp" aria-label="สาย"><option value="">ทุกสาย</option></select></div>
+ <button id="fo" aria-pressed="false">เฉพาะตัวที่มีเบต้าเก่าให้เทียบ</button>
+ <div class="tabs"><button id="t1" aria-pressed="true">ดูทีละตัว</button><button id="t2" aria-pressed="false">เทียบ E</button><button id="t4" aria-pressed="false">SPD</button><button id="t3" aria-pressed="false">ศัพท์</button></div>
+ <div id="list"></div>
+</aside>
+<main id="main" tabindex="-1"></main>
+</div>
+<script>
+{
+const $=i=>document.getElementById(i),X=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const EL=['Physical','Fire','Ice','Lightning','Wind','Quantum','Imaginary'];
+const TH={Physical:'กายภาพ',Fire:'ไฟ',Ice:'น้ำแข็ง',Lightning:'สายฟ้า',Wind:'ลม',Quantum:'ควอนตัม',Imaginary:'จินตภาพ'};
+const PA=['Destruction','Hunt','Erudition','Harmony','Nihility','Preservation','Abundance','Remembrance','Elation','Finality'];
+const G=[
+['ตัวเลขสกิล','ตัวคูณสกิลเป็นค่าที่ Skill, Ultimate, Talent Lv.10 และ Basic, Memosprite Lv.6 ถ้ามี E3 หรือ E5 เลขจริงจะสูงกว่านี้'],
+['ดันเทิร์น','Action Advance ทำให้ถึงคิวเล่นเร็วขึ้น 100% คือได้เล่นทันที'],
+['RES PEN / เจาะ DEF','ลดเกราะของศัตรูตอนคิดดาเมจ เป็นคนละช่องกับ DMG% เลยคูณเพิ่มแยกกัน'],
+['ศัตรูรับดาเมจเพิ่ม','Vulnerability เป็นอีกช่องที่คูณแยกจาก DMG%'],
+['True DMG','ดาเมจที่คิดจากดาเมจอื่นที่ทำไปแล้วตรงๆ'],
+['Follow-Up','โจมตีเสริมที่ออกเองนอกเทิร์น'],
+['Break / Super Break','ดาเมจตอนทุบเกราะ (Toughness) แตก ขึ้นกับ Break Effect ไม่ใช้ CRIT'],
+['DoT','ดาเมจต่อเนื่องที่ศัตรูโดนตอนเริ่มเทิร์นตัวเอง'],
+['Memosprite','ตัวที่สาย Remembrance เรียกออกมาช่วยสู้'],
+['Punchline','แต้มรวมของทีมสาย Elation ยิ่งเยอะ Elation DMG ยิ่งแรง'],
+['Elation DMG','ดาเมจที่คิดจาก Punchline ค่า Elation และเลเวลตัวละคร ไม่ได้รับผลจาก DMG%'],
+['Aha Instant','ช่วงที่ทุกคนสาย Elation ได้ใช้ Elation Skill คนละครั้งพร้อมกัน'],
+['Certified Banger','แต้มที่ได้หลัง Aha Instant ตาม Punchline ที่ใช้ไป ปกติอยู่ 2 เทิร์น หลายตัวต้องมีแต้มนี้ถึงจะมีดาเมจเสริม'],
+['Finality Energy / Finality Chorus','เกจของสาย Finality พอเต็ม Finality Leader กด Finality Skill เปิดช่วง Chorus ให้ทั้งทีม จบเมื่อตัวนับถอยหลังถึงคิว (เบต้า 5.0)'],
+['Contra-Time DMG','ดาเมจของตัวละครที่ได้รับผลจาก Finality (เบต้า 5.0)'],
+['Contra-Break DMG','ดาเมจที่ขึ้นกับ Break Effect ค่าทุบโล่ของท่านั้น และเลเวลตัวละคร ติด CRIT ได้ แต่ไม่ได้รับผลจาก DMG% นับเป็นทั้ง Break DMG และ Contra-Time DMG (เบต้า 5.0)'],
+['Contra-Toughness','เกจที่ขึ้นหลังโล่แตกแล้วโดนทุบต่อ เต็มเมื่อไหร่ Contra-Break ทำงาน ศัตรูโดนดาเมจ Contra-Break จาก Finality Leader (เบต้า 5.0)'],
+['Final Amplification','ตัวเพิ่มดาเมจอีกแบบของสกิลใหม่ ต้นทางไม่ได้อธิบายสูตรไว้ (เบต้า 5.0)'],
+['Novaflare','การปรับตัวละครเก่าให้แรงขึ้น หน้านี้เทียบเก่ากับใหม่ให้เฉพาะรอบ 5.0 (เบต้า)'],
+['V1, V2, V3','รอบของเซิร์ฟเบต้าก่อนปล่อยจริง เลขมากคือใหม่กว่า ตัวที่ปล่อยตั้งแต่ 4.1 กดดูได้ในหน้าตัวละคร'],
+['CC','สถานะที่ทำให้เล่นไม่ได้ เช่น แช่แข็ง'],
+['SP','Skill Point ของทีม']];
+let D=[],mode='one',lv=6,todo=[];
+const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
+let pins=null;try{pins=JSON.parse(store.get('hsr-pins'))}catch{}
+const nopic=new Set();
+const av=c=>nopic.has(c.id)?`<i class="av">${X(TH[c.el])}</i>`:`<img class="av" src="img/${X(c.id)}.webp" data-pic="${X(c.id)}" width="112" height="112" alt="" loading="lazy" decoding="async">`;
+addEventListener('error',e=>{const m=e.target,c=m&&m.dataset&&D.find(c=>c.id===m.dataset.pic);if(c){nopic.add(c.id);m.outerHTML=av(c)}},true);
+const bt=c=>c.b?`<i class="bt">เบต้า ${X(c.b)}</i>`:c.nf?`<i class="bt">Novaflare ${X(c.nf.b)}</i>`:'';
+// Novaflare: เก่า = c.e / c.k เดิม, ใหม่ = c.nf
+const on=(a,b)=>`<div class="on"><div><i>แบบเก่า (ตอนนี้)</i>${a}</div><div><i>แบบใหม่ (เบต้า)</i>${b}</div></div>`;
+const eh=e=>`<h4>${X(e[0])}</h4>${T(e[1])}`;
+const T=s=>'<ul class="t">'+X(s).split('|').map(l=>'<li>'+l+'</li>').join('')+'</ul>';
+// ฉบับเต็ม: ข้อความอังกฤษต้นฉบับจาก en.json (สร้างด้วย build_en.py) โหลดเมื่อเลือกโหมดนี้
+let F=null,full=store.get('hsr-text')==='en',ferr=false;
+const loadF=()=>{ferr=false;fetch('en.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{F=j;show()}).catch(()=>{ferr=true;show()})};
+const sw=()=>`<div class="sw" role="group" aria-label="แบบข้อความ"><button data-tx="th" aria-pressed="${!full}">สรุปไทย</button><button data-tx="en" aria-pressed="${full}">ฉบับเต็ม (EN)</button></div>`;
+const P=d=>d.split('\n').map(l=>'<p>'+X(l).replace(/&#\d+;|[\d.,]*\d%?/g,m=>m[0]==='&'?m:'<b>'+m+'</b>')+'</p>').join('');
+const ed=e=>`<h4>${X(e.n)}</h4>${P(e.d)}`;
+const wait=()=>`<section class="sec">${ferr?'<p class="empty">โหลดข้อความเต็มไม่ขึ้น</p><div class="pick av4"><button data-tx="en">ลองใหม่</button></div>':'<p class="empty">กำลังโหลดข้อความเต็ม</p>'}</section>`;
+const same=(l,e)=>l&&l.find(x=>x.n.toLowerCase()===e.n.toLowerCase());
+function fullOne(c){
+ if(!F)return wait();
+ const f=F.c[c.id];if(!f)return '<section class="sec"><p class="empty">ยังไม่มีข้อความเต็มของตัวนี้</p></section>';
+ const nf=f.nf,ty=e=>`<small>${e.t==='Global'?'ได้ผลเมื่อมีตัวนี้ในบัญชีหรือในทีม':X(e.t)}${e.g?' · '+X(e.g):''}${e.l?' · Lv.'+e.l:''}</small>`;
+ const pair=(e,l,h)=>{const n=same(l,e);return n&&n.d!==e.d?h+on(P(e.d),P(n.d)):h+P(e.d)};
+ const card=(e,l)=>`<div class="k en" lang="en">${pair(e,l,`${e.t==='Trace'?'':ty(e)}<h4>${X(e.n)}</h4>`)}</div>`;
+ const add=nf?nf.s.filter(e=>!same(f.s,e)):[],ids=new Set([...f.s,...f.tr,...f.e].flatMap(e=>e.x||[]));
+ return `<section class="sec"><h3>Eidolon</h3>${f.e.map((e,i)=>`<div class="e en"><b>E${i+1}</b><div lang="en">${pair(e,nf&&nf.e,`<h4>${X(e.n)}</h4>`)}</div></div>`).join('')}${f.ex?`<div class="k en" lang="en"><small>Affinitive Eidolon (อัปเกรดพิเศษ แยกจาก E1 ถึง E6)</small>${ed(f.ex)}</div>`:''}</section>
+ <section class="sec"><h3>สกิล</h3><p class="hint">เลขที่ Lv.10 ส่วน Basic กับ Memosprite เลขที่ Lv.6</p>${add.length?`<div class="k"><h4>ใหม่จาก Novaflare (เบต้า)</h4></div>${add.map(e=>card(e)).join('')}`:''}${f.s.map(e=>card(e,nf&&nf.s)).join('')}</section>
+ <section class="sec"><h3>Trace</h3>${f.tr.map(e=>card(e,nf&&nf.tr)).join('')}${f.st?`<div class="k en" lang="en"><small>Stat Boost (รวมทุกจุด)</small><p>${X(f.st.join(' · '))}</p></div>`:''}</section>
+ ${ids.size?`<section class="sec"><h3>คำอธิบายศัพท์ในเกม</h3><dl lang="en">${[...ids].map(i=>F.t[i]).filter(Boolean).map(t=>`<dt>${X(t[0])}</dt><dd class="en">${P(t[1])}</dd>`).join('')}</dl></section>`:''}`;
+}
+const id=()=>location.hash.slice(1);
+let only=false;const has=c=>!!c.o&&c.o[1].length>1;
+const hit=()=>{const q=$('q').value.trim().toLowerCase(),e=$('fe').value,p=$('fp').value;
+ return D.filter(c=>(!q||(c.n+' '+(c.a||'')+' '+c.id+(c.nf?' novaflare โนวาแฟลร์':'')+(has(c)?' เบต้าเก่า':'')).toLowerCase().includes(q))&&(!e||c.el===e)&&(!p||c.p===p)&&(!only||has(c)))};
+function list(){
+ const h=hit(),mine=h.filter(c=>pins.includes(c.id)),nova=h.filter(c=>c.nf&&!pins.includes(c.id)),rest=h.filter(c=>!c.b&&!c.nf&&!pins.includes(c.id)),beta=h.filter(c=>c.b&&!pins.includes(c.id)),cur=id();
+ const r=c=>`<button class="c" data-el="${X(c.el)}" data-id="${X(c.id)}" aria-current="${c.id===cur&&mode==='one'}">${av(c)}<div><b>${X(c.n)}</b><span><i class="bd">${X(TH[c.el])}</i>${X(c.p)}${bt(c)}${has(c)?`<i class="bo">เบต้าเก่า V${c.o[1][0]} ถึง V${c.o[1].at(-1)}</i>`:''}</span></div></button>`;
+ $('list').innerHTML=(mine.length?'<h2>ตัวที่ปักไว้</h2>'+mine.map(r).join(''):'')+(beta.length?'<h2>เบต้า ยังไม่ปล่อย</h2>'+beta.map(r).join(''):'')+(nova.length?'<h2>ได้ Novaflare ใน 5.0 (เบต้า)</h2>'+nova.map(r).join(''):'')+(rest.length?'<h2>ทั้งหมด</h2>'+rest.map(r).join(''):'')+(h.length?'':'<p class="empty">ไม่เจอตัวนี้ ลองพิมพ์ชื่อภาษาอังกฤษ</p>');
+ $('count').textContent='มีข้อมูลแล้ว '+D.filter(c=>!c.b).length+' ตัว และเบต้าอีก '+D.filter(c=>c.b).length+' ตัว';
+}
+const foot=()=>full&&(mode==='one'&&!bv||mode==='cmp')?`<div class="foot"><p>ข้อความอังกฤษเป็นข้อความต้นฉบับในเกมเวอร์ชัน 4.8 คัดจากไฟล์ข้อมูลเกมโดยตรง (DimbreathBot/TurnBasedGameData) เลขเติมที่ Lv.10 ส่วน Basic กับ Memosprite ที่ Lv.6 ถ้ามี E3 หรือ E5 เลขจริงจะสูงกว่านี้</p><p>ตัวเบต้า 5.0 จากไฟล์ข้อมูลเบต้า (FortOfFans/HSRMaps) และแบบใหม่ของ Novaflare จาก gachabase ทั้งคู่เป็น build 4.8.51 ยังไม่ปล่อยจริง ข้อความและค่าอาจเปลี่ยน</p><p>ข้อความและรูปตัวละคร © COGNOSPHERE / HoYoverse</p></div>`:`<div class="foot">${todo.length?`<p>ยังไม่ได้ใส่ ${todo.length} ตัว: ${X(todo.join(', '))}</p>`:''}<p>เขียนสรุปใหม่จากข้อมูลสกิลบน Prydwen เวอร์ชัน 4.8 (Astra Yao จาก nanoka) เลขสกิลอยู่ที่ Lv.10 (Basic กับ Memosprite Lv.6)</p><p>ตัวที่ติดป้ายเบต้า 5.0 มาจาก gachabase (build 4.8.51) ยังไม่ปล่อยจริง ค่าอาจเปลี่ยนก่อนปล่อย</p><p>แบบใหม่ของตัวที่ได้ Novaflare 5.0 เทียบจาก gachabase (build 4.7.55 กับ 4.8.51)</p><p>เบต้าเก่าเก็บตั้งแต่ 4.1 จาก gachabase เวอร์ชันส่วนใหญ่ประกอบกลับจากหน้าเทียบระหว่างเวอร์ชัน อาจมีจุดที่ตกหล่น ไม่มีข้อมูล Light Cone</p><p>รูปตัวละครจาก HoYoWiki © COGNOSPHERE / HoYoverse</p></div>`;
+// เบต้าเก่า: old.json (สร้างด้วย build.py จาก beta/<แพตช์>/v<N>.json) โหลดเมื่อกดเลือกเวอร์ชัน
+let O=null,oerr=false,bv=0,bw=0,bid='';
+const loadO=()=>{oerr=false;fetch('old.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{O=j;show()}).catch(()=>{oerr=true;show()})};
+// ฉบับเต็มของเบต้าเก่า: beta-en.json (สร้างด้วย build_beta_en.py) ช่องที่เหมือนตัวจริงเก็บเป็นลำดับใน en.json
+let Z=null,zerr=false;
+const loadZ=()=>{zerr=false;fetch('beta-en.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{Z=j;show()}).catch(()=>{zerr=true;show()})};
+const need=()=>{if(full&&!F)loadF();if(bv&&!O)loadO();if(bv&&full&&!Z)loadZ()};
+const kit=(i,v)=>{const z=Z[i],f=F.c[i],k=z&&f&&z.v[v];if(!k)return null;const g=q=>k[q].map(n=>n<0?z.p[-1-n]:f[q][n]);return {s:g('s'),tr:g('tr'),e:g('e'),st:k.st||f.st}};
+const newest=c=>c.b?`V${c.o[1].at(-1)} (ล่าสุด)`:'ตัวจริง';
+function picker(c){
+ if(!c.o)return '';
+ const [p,v]=c.o,l=v.at(-1);
+ if(!has(c))return `<section class="sec"><h3>เบต้า ${X(p)}</h3><p class="hint">ตอนนี้มีแค่ V${l} ยังไม่มีเวอร์ชันอื่นให้เทียบ</p></section>`;
+ const gap=Array.from({length:l},(_,i)=>i+1).filter(i=>!v.includes(i));
+ return `<section class="sec"><h3>เทียบกับเบต้า ${X(p)}</h3><p class="hint">กดเวอร์ชันเพื่อดูว่าต่างจาก${newest(c)}ตรงไหน</p><div class="pick av4" role="group" aria-label="เวอร์ชัน"><button data-bv="0" aria-pressed="${!bv}">${c.b?'หน้าปัจจุบัน':'ตัวจริง'}</button>${v.map(n=>`<button data-bv="${n}" aria-pressed="${n===bv}">V${n}</button>`).join('')}</div>${gap.length||!c.b&&l<5?`<p class="hint">เก็บได้แค่ ${v.map(n=>'V'+n).join(', ')} ต้นทางไม่มีเวอร์ชันอื่นของแพตช์นี้</p>`:''}</section>`;
+}
+// เทียบทีละคำ คำที่ไม่มีในอีกฝั่งโดนไฮไลต์
+function words(a,b){
+ const tk=s=>s.split('|').flatMap((l,i)=>[...(i?['|']:[]),...l.split(' ').filter(Boolean)]),x=tk(a),y=tk(b),n=x.length,m=y.length,L=Array.from({length:n+1},()=>new Uint16Array(m+1));
+ for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)L[i][j]=x[i]===y[j]?L[i+1][j+1]+1:Math.max(L[i+1][j],L[i][j+1]);
+ const A=[],B=[];let i=0,j=0;while(i<n||j<m){if(i<n&&j<m&&x[i]===y[j]){A.push([x[i++],0]);B.push([y[j++],0])}else if(j>=m||i<n&&L[i+1][j]>=L[i][j+1])A.push([x[i++],1]);else B.push([y[j++],1])}
+ return [A,B].map(q=>{const o=[['']];let on=0;for(const [w,d] of q){if(w==='|'){if(on)o.at(-1).push('</mark>');on=0;o.push(['']);continue}const r=o.at(-1);if(on&&!d){r.push('</mark>');on=0}if(r.length>1)r.push(' ');if(d&&!on){r.push('<mark>');on=1}r.push(X(w))}if(on)o.at(-1).push('</mark>');return '<ul class="t">'+o.map(r=>'<li>'+r.join('')+'</li>').join('')+'</ul>'});
+}
+const wordsEn=(a,b)=>{
+ const tk=s=>s.split('\n').flatMap((l,i)=>[...(i?['\n']:[]),...l.split(/ |(?<=\d%?)(?=\/)/).filter(Boolean)]),ky=w=>w==='\n'?w:w.toLowerCase().replace(/^[("\/]+|[)".,:;]+$/g,''),x=tk(a),y=tk(b),p=x.map(ky),q=y.map(ky),n=x.length,m=y.length,L=Array.from({length:n+1},()=>new Uint16Array(m+1));
+ for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)L[i][j]=p[i]===q[j]?L[i+1][j+1]+1:Math.max(L[i+1][j],L[i][j+1]);
+ const A=[],B=[];let i=0,j=0;while(i<n||j<m){if(i<n&&j<m&&p[i]===q[j]){A.push([x[i++],0]);B.push([y[j++],0])}else if(j>=m||i<n&&L[i+1][j]>=L[i][j+1])A.push([x[i],1,p[i++]]);else B.push([y[j],1,q[j++]])}
+ // ตัวเลขที่อีกฝั่งไม่มี = สีเข้ม นอกนั้นเป็นแค่คำที่ต่าง = สีอ่อน
+ const un=[A,B].map(o=>new Set(o.filter(w=>w[1]).map(w=>w[2])));
+ return [A,B].map((o,z)=>{let h='<p>',on=0,st=1;for(let [w,k,e] of o){if(w==='\n'){h+=(on?'</mark>':'')+'</p><p>';on=0;st=1;continue}if(k&&/\d/.test(e)&&!un[1-z].has(e))k=2;if(on&&on!==k){h+='</mark>';on=0}if(!st&&!/^\/\d/.test(w))h+=' ';st=0;if(k&&!on)h+=k===2?'<mark>':'<mark class="w">';on=k;h+=X(w)}return h+(on?'</mark>':'')+'</p>'});
+};
+const partsEn=(k,base)=>{const seen={};const key=(p,e)=>{const n=p+e.n;seen[n]=(seen[n]||0)+1;return seen[n]>1?n+' '+seen[n]:n};
+ return [{k:'base',h:'ค่าพื้นฐาน',d:base.split('|').join('\n')},...k.e.map((e,i)=>({k:'E'+(i+1),h:'E'+(i+1)+' '+e.n,d:e.d,o:e.o})),...k.s.map(e=>({k:key('s:',e),y:e.t+(e.g?' · '+e.g:'')+(e.l?' · Lv.'+e.l:''),h:e.n,d:e.d,o:e.o})),...k.tr.map(e=>({k:key('t:',e),y:'Trace',h:e.n,d:e.d,o:e.o})),...(k.st?[{k:'st',h:'Stat Boost',d:k.st.join('\n')}]:[])]};
+const parts=v=>{const n={},all={};for(const k of v.k)all[k[0]]=(all[k[0]]||0)+1;return [['ค่าพื้นฐาน',`อัลติ ${/^\d+$/.test(v.en)?'Energy ':''}${v.en}|SPD ${v.spd}${v.st?'|Lv.80 '+v.st:''}`],...v.e.map((e,i)=>['E'+(i+1),typeof e==='string'?'เลเวลสกิลเพิ่ม: '+e:e[0]+'|'+e[1]]),...v.k.map(k=>[all[k[0]]>1?k[0]+' '+(n[k[0]]=(n[k[0]]||0)+1):k[0],k[1]])]};
+function oldView(c){
+ const o=O&&O[c.id],me=o&&o.v.find(v=>v.v===bv);
+ if(!me)return `<section class="sec">${oerr||O?'<p class="empty">โหลดข้อมูลเบต้าเก่าไม่ขึ้น</p><div class="pick av4"><button data-bv="'+bv+'">ลองใหม่</button></div>':'<p class="empty">กำลังโหลดข้อมูลเบต้าเก่า</p>'}</section>`;
+ const last=o.v.at(-1),to=o.v.find(v=>v.v===bw)||(c.b&&me===last?o.v.at(-2):null),vs=to||(c.b||o.q?last:{...c,st:''}),nm=to?'V'+to.v:newest(c),A=parts(me),B=parts(vs);
+ if(!vs.st||!me.st)for(const q of [A,B])q[0][1]=q[0][1].replace(/\|Lv\.80 .*/,'');
+ const names=[...B.map(b=>b[0])];for(const a of A)if(!names.includes(a[0]))names.push(a[0]);
+ const g=(q,n)=>(q.find(e=>e[0]===n)||[])[1],diff=names.filter(n=>g(A,n)!==g(B,n)),eq=names.filter(n=>!diff.includes(n)),none='<p class="hint">ไม่มีช่องนี้</p>';
+ const row=n=>{const a=g(A,n),b=g(B,n),[x,y]=a!=null&&b!=null?words(a,b):[a==null?none:T(a),b==null?none:T(b)];return `<div class="k"><h4>${X(n)}</h4><div class="on"><div><i>V${bv}</i>${x}</div><div><i>${nm}</i>${y}</div></div></div>`};
+ const ka=full&&Z&&F&&kit(c.id,bv),kb=ka&&kit(c.id,vs.v),en=!!kb;let dn=diff,rows,eqs;
+ if(en){
+  const a=partsEn(ka,A[0][1]),b=partsEn(kb,B[0][1]),ks=[...b.map(e=>e.k),...a.map(e=>e.k).filter(q=>!b.some(e=>e.k===q))],f=(q,k)=>q.find(e=>e.k===k);
+  const di=ks.filter(k=>(f(a,k)||{}).d!==(f(b,k)||{}).d),lb=e=>e&&(e.y||/^E\d/.test(e.k))?`<em> · ${e.o==='g'?'ข้อความเบต้า':e.o==='r'?'เรียบเรียงเอง':'ข้อความตัวจริง'}</em>`:'';
+  dn=di.map(k=>(f(b,k)||f(a,k)).h.replace(/^(E\d) .*/,'$1'));
+  rows=di.map(k=>{const u=f(a,k),v=f(b,k),q=v||u,[x,y]=u&&v?wordsEn(u.d,v.d):[u?P(u.d):none,v?P(v.d):none];return `<div class="k en">${q.y?`<small lang="en">${X(q.y)}</small>`:''}<h4 lang="en">${X(q.h)}</h4><div class="on"><div><i>V${bv}${lb(u)}</i><div lang="en">${x}</div></div><div><i>${nm}${to||c.b?lb(v):''}</i><div lang="en">${y}</div></div></div></div>`}).join('');
+  eqs=ks.filter(k=>!di.includes(k)).map(k=>{const q=f(a,k);return `<div class="k en">${q.y?`<small lang="en">${X(q.y)}</small>`:''}<h4 lang="en">${X(q.h)}</h4><div lang="en">${P(q.d)}</div></div>`});
+ }else{rows=diff.map(row).join('');eqs=eq.map(n=>`<div class="k"><h4>${X(n)}</h4>${T(g(A,n))}</div>`)}
+ const late=o.q&&!to?c.k.map(k=>k[0]).filter(n=>!last.k.some(k=>k[0]===n)):[],log=o.v.slice(1).filter(v=>v.chg);
+ return `<div class="old"><section class="sec"><h3>V${bv} เทียบกับ${to?' '+nm:nm}</h3>
+ <label class="ov">เทียบกับ<select data-bw="1"><option value="0">${newest(c)}</option>${o.v.filter(v=>v!==me&&!(c.b&&v===last)).map(v=>`<option value="${v.v}"${v===to?' selected':''}>V${v.v}</option>`).join('')}</select></label>
+ <p class="note">${dn.length?`ต่างกัน ${dn.length} จุด: ${X(dn.join(', '))}`:(en?'ข้อความ':'สรุป')+'เหมือนกันทุกจุด จุดเล็กๆ ที่เปลี่ยนดูได้ในหัวข้อ แต่ละเวอร์ชันเปลี่ยนอะไร ข้างล่าง'}${o.q&&!to&&me!==last?`<br>ตัวจริงตรงกับ V${last.v}`:''}${full&&!en?Z&&F?'<br>ตัวนี้ยังไม่มีฉบับเต็มอังกฤษของเบต้าเก่า เลยโชว์สรุปไทยให้ก่อน':zerr||ferr?'<br>โหลดฉบับเต็มไม่ขึ้น กดปุ่มฉบับเต็มอีกครั้งเพื่อลองใหม่':'<br>กำลังโหลดฉบับเต็ม':''}</p>${en?`<p class="hint">สีเข้มคือตัวเลขที่ต่าง สีอ่อนคือคำที่ต่าง<br>ข้อความเบต้า = อังกฤษของเกมในเบต้าตอนนั้น<br>เรียบเรียงเอง = เบต้าตอนนั้นไม่มีอังกฤษที่ตรง เลยแก้จากข้อความตัวจริงตามข้อความจีน<br>ช่องที่ต่างแค่คำพูดใช้ข้อความตัวจริง ชื่อท่าใช้ชื่อตอนปล่อยจริง</p>`:''}
+ ${rows}
+ ${eqs.length?`<details${dn.length?'':' open'}><summary>จุดที่เหมือนกัน ${eqs.length} จุด</summary>${eqs.join('')}</details>`:''}
+ ${late.length?`<p class="note">${X(late.join(', '))} เพิ่มเข้ามาหลังปล่อยจริง เลยไม่มีในเบต้า</p>`:''}</section>
+ ${log.length?`<section class="sec"><h3>แต่ละเวอร์ชันเปลี่ยนอะไร</h3>${log.map(v=>`<div class="k"><h4>V${o.v[o.v.indexOf(v)-1].v} ไป V${v.v}</h4>${T(v.chg)}</div>`).join('')}</section>`:''}
+ <section class="sec"><p class="hint">${me.w>0?'V'+bv+' อ่านจากหน้าเต็มบน gachabase':me.w===0?'V'+bv+' ประกอบกลับจากหน้าเทียบบน gachabase ไม่ได้อ่านจากหน้าเต็ม อาจมีจุดที่ตกหล่น':'V'+bv+' จาก gachabase'}${me.b?` (build ${X(me.b)})`:''}</p>${en?'<p class="hint">ฉบับเต็ม: ข้อความตัวจริงจากไฟล์เกม 4.8 ข้อความเบต้าจาก gachabase กับ FortOfFans/HSRMaps เลขที่ Lv.10 ส่วน Basic กับ Memosprite Lv.6</p>':''}</section></div>`;
+}
+function one(c){
+ if(bid!==c.id){bid=c.id;bv=bw=0}
+ const p=pins.includes(c.id);
+ return `<div data-el="${X(c.el)}"><header class="hero"><div class="bar"><button class="back" id="back">กลับ</button><button id="calc">คำนวณ SPD</button><button id="pin" aria-pressed="${p}">${p?'เลิกปัก':'ปักไว้บนสุด'}</button></div>
+ <div class="who">${av(c)}<h2>${X(c.n)}</h2></div><div class="meta" style="margin-top:10px">${X(TH[c.el])} (${X(c.el)}) · ${X(c.p)} · ${c.r} ดาว</div><div class="meta">อัลติ ${/^\d+$/.test(c.en)?'Energy '+c.en:X(c.en)} · SPD พื้นฐาน ${c.spd}</div><p>${X(c.s)}</p>${c.b?`<div class="beta">ข้อมูลเบต้า ${X(c.b)} (V1) ยังไม่ปล่อยจริง สกิลและตัวเลขอาจเปลี่ยน</div>`:''}${c.nf?`<div class="beta">ได้ Novaflare ในเบต้า ${X(c.nf.b)} (V1) ${Object.keys(c.nf.e).length?'ปรับ '+Object.keys(c.nf.e).map(i=>'E'+X(i)).join(' กับ ')+' และสกิล':'ปรับแต่สกิล E ทุกอันเหมือนเดิม'} จุดที่ปรับมีแบบเก่ากับแบบใหม่ให้เทียบ ของใหม่ยังไม่ปล่อยจริงและอาจเปลี่ยน</div>`:''}</header>${picker(c)}${sw()}${bv?oldView(c)+foot()+'</div>':(full?fullOne(c)+foot()+'</div>':`<section class="sec"><h3>Eidolon</h3>${c.e.map((e,i)=>typeof e==='string'
+  ?`<div class="e lv"><b>E${i+1}</b><p>เลเวลสกิลเพิ่ม: ${X(e)}</p></div>`
+  :`<div class="e"><b>E${i+1}</b><div>${c.nf&&c.nf.e[i+1]?on(eh(e),eh(c.nf.e[i+1])):eh(e)}</div></div>`).join('')}${c.nf&&c.nf.n?`<p class="note">${X(c.nf.n)}</p>`:''}${c.note?`<p class="note">${X(c.note)}</p>`:''}</section>
+ <section class="sec"><h3>สกิล</h3><p class="hint">เลขที่ Lv.10 (Basic กับ Memosprite Lv.6)</p>${c.nf?`<div class="k"><h4>ใหม่จาก Novaflare (เบต้า)</h4>${T(c.nf.a)}</div>`:''}${c.k.map((k,i)=>`<div class="k"><h4>${X(k[0])}</h4>${c.nf&&c.nf.k[i]?on(T(k[1]),T(c.nf.k[i])):T(k[1])}</div>`).join('')}</section>${foot()}</div>`)}`;
+}
+const cmp=()=>`<section class="sec"><h3>เทียบ E${lv} ทุกตัว</h3><div class="pick">${[1,2,3,4,5,6].map(n=>`<button data-lv="${n}" aria-pressed="${n===lv}">E${n}</button>`).join('')}</div>${sw()}<div style="height:12px"></div>
+ ${full?fullCmp():hit().map(c=>{const e=c.e[lv-1],s=typeof e==='string';return `<button class="cmp" data-el="${X(c.el)}" data-id="${X(c.id)}"><span class="nm">${av(c)}<span><b>${X(c.n)}</b>${c.b?'<br>'+bt(c):''}</span></span><strong>${s?'เลเวลสกิล: '+X(e):X(e[0])}</strong>${s?'':T(e[1])}${c.nf&&c.nf.e[lv]?`<strong>แบบใหม่ (เบต้า): ${X(c.nf.e[lv][0])}</strong>${T(c.nf.e[lv][1])}`:''}</button>`}).join('')||'<p class="empty">ไม่มีตัวที่ตรงกับตัวกรอง</p>'}</section>${foot()}`;
+function fullCmp(){
+ if(!F)return wait();
+ return hit().map(c=>{const f=F.c[c.id],e=f&&f.e[lv-1],n=f&&f.nf&&f.nf.e[lv-1];return `<button class="cmp" data-el="${X(c.el)}" data-id="${X(c.id)}"><span class="nm">${av(c)}<span><b>${X(c.n)}</b>${c.b?'<br>'+bt(c):''}</span></span>${e?`<strong lang="en">${X(e.n)}</strong><div class="en" lang="en">${P(e.d)}</div>${n&&n.d!==e.d?`<strong>แบบใหม่ (เบต้า)</strong><div class="en" lang="en">${P(n.d)}</div>`:''}`:'<strong>ยังไม่มีข้อความเต็ม</strong>'}</button>`}).join('')||'<p class="empty">ไม่มีตัวที่ตรงกับตัวกรอง</p>';
+}
+const gl=()=>`<section class="sec"><h3>ศัพท์ที่ใช้ในหน้านี้</h3><dl>${G.map(g=>`<dt>${X(g[0])}</dt><dd>${X(g[1])}</dd>`).join('')}</dl></section>${foot()}`;
+// ---- คำนวณ SPD
+let S={by:{},av:'150'},ret=false;
+try{const o=JSON.parse(store.get('hsr-spd'));if(o&&o.by&&typeof o.by==='object')S={c:o.c,by:o.by,av:o.av||'150',v:o.v}}catch{}
+const AVS=[150,250,350,450,550];
+const num=v=>{const n=parseFloat(String(v??'').replace(',','.'));return Number.isFinite(n)?n:0};
+const f1=n=>String(+n.toFixed(1)),up=n=>String(+(Math.ceil(n*10-1e-6)/10).toFixed(1));
+const turns=(spd,av)=>Math.floor(spd*av/1e4+1e-9);
+// เร่งแอคชั่น: แต่ละครั้งลดคิวที่เหลือ % ของคิวเต็ม เกินที่เหลืออยู่ก็หาย
+const cnt=v=>Math.min(30,Math.max(0,Math.floor(num(v)))),pc=v=>Math.min(1,Math.max(0,num(v)/100));
+const advs=v=>[[.25,cnt(v.e)],[pc(v.dp),cnt(v.d)],[pc(v.op),cnt(v.o)]].flatMap(([a,n])=>a?Array(n).fill(a):[]).sort((a,b)=>b-a);
+// ต้องเดินคิวเองกี่เทิร์น ถึงจะได้เล่น n ครั้ง เมื่อกระจายการเร่งให้เสียเปล่าน้อยสุด
+const walk=(n,A)=>{const L=Array(n).fill(1);for(const a of A){let k=0;for(let i=1;i<n;i++)if(L[i]>L[k]+1e-12)k=i;if(n)L[k]=Math.max(0,L[k]-a)}return L.reduce((x,y)=>x+y,0)};
+const withAdv=(w,A)=>{let n=Math.floor(w+A.reduce((x,y)=>x+y,0)+1e-9);while(n>0&&walk(n,A)>w+1e-9)n--;return n};
+const who=()=>D.find(c=>c.id===S.c)||D.find(c=>pins.includes(c.id))||D[0];
+// Robin Summeretto: ตอน Fever ไม่มีเทิร์นตัวเอง ตัวนับถอยหลัง SPD 140 คงที่ เริ่มนับตอนเข้า Fever
+const FV='robin-summeretto',TICK=1e4/140,ticks=(from,av)=>av<from?0:Math.floor((av-from)/TICK+1e-9);
+const val=c=>({st:'',p:'',f:'',fv:'',e:'',dp:'24',d:'',op:'',o:'',...S.by[c.id]});
+function ax(v){
+ const n=(k,l)=>`<input data-k="${k}" id="s-${k}" type="text" inputmode="numeric" autocomplete="off" placeholder="0" value="${X(v[k])}" aria-label="${l}">`;
+ return `<p class="axh">เร่งแอคชั่น (ดันเทิร์น)</p><div class="ax h"><span>ใส่จำนวนครั้งที่ได้เร่งก่อนถึง AV ข้างบน</span><span>เร่งครั้งละ</span><span>กี่ครั้ง</span></div>
+ <div class="ax"><div>ชุดลม 4 ชิ้น<small>ตัวเองกดอัลติ</small></div><em>25%</em>${n('e','ชุดลมกี่ครั้ง')}</div>
+ <div class="ax"><div>DDD<small>คนใส่กดอัลติ เร่งทั้งทีม</small></div><select data-k="dp" aria-label="DDD ซ้อนกี่ชั้น">${[16,18,20,22,24].map((d,i)=>`<option value="${d}"${String(d)===String(v.dp)?' selected':''}>S${i+1} ${d}%</option>`).join('')}</select>${n('d','DDD กี่ครั้ง')}</div>
+ <div class="ax"><div>อื่นๆ<small>ใส่ % เอง เช่น สกิลเพื่อน</small></div>${n('op','เร่งครั้งละกี่ %').replace('placeholder="0"','placeholder="%"')}${n('o','อื่นๆ กี่ครั้ง')}</div>`;
+}
+function sp(){
+ const c=who();if(!c)return '';
+ const v=val(c),o=(t,l)=>l.length?`<optgroup label="${t}">${l.map(x=>`<option value="${X(x.id)}"${x===c?' selected':''}>${X(x.n)} (base ${x.spd})</option>`).join('')}</optgroup>`:'';
+ const i=(k,l,x,w)=>`<label${w?' class="w"':''}>${l}<input data-k="${k}" id="s-${k}" type="text" inputmode="decimal" autocomplete="off" placeholder="0" value="${X(x)}"></label>`;
+ return `<section class="sec" data-el="${X(c.el)}"><h3>คำนวณ SPD กับจำนวนเทิร์น</h3>
+ <div class="f"><label class="w">ตัวละคร<select data-k="c">${o('ตัวที่ปักไว้',D.filter(x=>pins.includes(x.id)))}${o('ทั้งหมด',D.filter(x=>!x.b&&!pins.includes(x.id)))}${o('เบต้า ยังไม่ปล่อย',D.filter(x=>x.b&&!pins.includes(x.id)))}</select></label>
+ <div class="w two"><div class="base">Base<b>${c.spd}</b></div><label class="main">SPD รวมจากหน้า stats<input data-k="st" id="s-st" type="text" inputmode="decimal" autocomplete="off" placeholder="แตะเพื่อใส่ เช่น 162" value="${X(v.st)}"></label><small>base เว็บใส่ให้แล้วและไม่เปลี่ยน ช่องขวาใส่เลขรวมตัวใหญ่ของช่องความเร็ว ไม่ใช่เลข + ข้างๆ</small></div>${i('p',`บัฟในไฟต์ SPD % (คิดจาก base ${c.spd})`,v.p)}${i('f','บัฟในไฟต์ SPD แบบบวกตรงๆ',v.f)}<p class="w calc" id="s-pn"></p>${c.id===FV?i('fv','Fever เริ่มที่ AV เท่าไหร่ (ไม่ใส่ = นับว่าเข้าตอนเทิร์นแรกของเธอ)',v.fv,1).replace('placeholder="0"','placeholder="เทิร์นแรก"'):''}${i('av','นับถึงกี่ AV',S.av,1)}<div class="w">${c.id===FV?'<p class="axh">เร่งแอคชั่น</p><p class="hint">ตอน Fever เธอไม่มีเทิร์นของตัวเอง เร่งเธอเลยไม่ได้เทิร์นเพิ่ม ถ้าเร่งแล้วเข้า Fever ไวขึ้น ให้ใส่ AV ที่เข้าจริงในช่อง Fever ข้างบน ต้นทางไม่ได้บอกว่าตัวนับถอยหลังโดนเร่งได้ไหม เว็บนับว่าไม่โดน</p>':ax(v)}</div></div>
+ <div class="pick av4">${AVS.map(a=>`<button data-av="${a}">${a}</button>`).join('')}</div>
+ <div id="sr" aria-live="polite"></div>
+ <ul class="t" style="margin-top:16px;max-width:560px"><li>ใส่เฉพาะบัฟที่ได้ในไฟต์ อันที่ขึ้นในหน้า stats แล้วไม่ต้องใส่ซ้ำ</li><li>นับแบบ SPD เท่านี้ตั้งแต่เริ่มไฟต์จนจบ ถ้าบัฟมาทีหลังหรือหมดก่อน จำนวนจริงจะน้อยกว่านี้</li><li>เร่งแอคชั่นนับแบบกดถูกจังหวะ ถ้ากดตอนใกล้ถึงคิวแล้ว ส่วนที่เกินจะหาย จำนวนจริงอาจน้อยกว่านี้</li><li>ยังไม่รวมเทิร์นพิเศษและการโดนหน่วงคิว</li><li>ถึงคิวพอดีขอบ AV นับรวมด้วย ถ้าเลขเฉียดขอบให้เผื่อไว้ 1 SPD</li><li>รอบแรกยาว 150 AV รอบต่อไปรอบละ 100 AV ขึ้นเวฟใหม่เริ่มนับ 150 ใหม่</li></ul></section>${foot()}`;
+}
+function fever(v,spd,av,head){
+ const auto=!String(v.fv).trim(),from=auto?1e4/spd:Math.max(0,num(v.fv)),n=ticks(from,av),own=turns(spd,Math.min(from,av));
+ const at=k=>f1(from+k*TICK),when=Array.from({length:Math.min(n,12)},(_,k)=>at(k+1)).join(', ')+(n>12?' ...':'');
+ return `<div class="out"><div><b>${f1(spd)}</b><span>SPD ในไฟต์</span></div><div><b>${f1(1e4/spd)}</b><span>AV ต่อ 1 เทิร์น นอก Fever</span></div><div><b>${n} ครั้ง</b><span>นับถอยหลัง Fever ใน ${f1(av)} AV</span></div></div>
+ <div class="how">${head}<p>เข้า Fever ที่ AV ${f1(from)}${auto?' (สมมติว่าเข้าตอนเทิร์นแรก ของจริงขึ้นกับ Vibes ของทีม)':''}</p><p>${n?`นับถอยหลังมาที่ AV ${when}`:`นับถอยหลังครั้งแรกมาที่ AV ${at(1)}`}</p><p>ก่อนเข้า Fever เธอได้เล่นเอง ${own} ครั้ง หลังจากนั้นไม่มีเทิร์นของตัวเองจนกว่า Fever จบ</p></div>
+ <table class="av5"><thead><tr><th>ถึง AV</th><th>นับถอยหลังมา</th><th>ครั้งต่อไป</th></tr></thead><tbody>${AVS.map((a,k)=>{const m=ticks(from,a);return `<tr><td>${a}<small>${k?(k+1)+' รอบ':'รอบแรก'}</small></td><td><b>${m} ครั้ง</b></td><td>AV ${at(m+1)}</td></tr>`}).join('')}</tbody></table>
+ <ul class="t" style="margin-top:14px;max-width:560px"><li>ตัวนับถอยหลัง SPD 140 คงที่ มาทุก ${f1(TICK)} AV หลังเข้า Fever ไม่ขึ้นกับ SPD ของเธอ</li><li>มาแต่ละครั้ง นกใช้สกิลแล้วหัก Vibes 50% (อย่างน้อย 12) หมดเมื่อไหร่ Fever จบ เลขในตารางจึงใช้ได้เฉพาะตอนที่ Vibes ยังเหลือ</li><li>E6 ได้ Energy 140 ทุกครั้งที่นับถอยหลังมา</li></ul>`;
+}
+function out(){
+ const c=who(),el=$('sr');if(!c||!el)return;
+ const v=val(c),has=!!String(v.st).trim(),st=has?num(v.st):c.spd,p=num(v.p),f=num(v.f),av=num(S.av),add=c.spd*p/100+f,spd=st+add;
+ $('s-pn').textContent=p?`${f1(p)}% ของ base ${c.spd} = +${f1(c.spd*p/100)} SPD`:`ใส่ % แล้วเว็บคิดจาก base ${c.spd} ให้ ไม่ได้คิดจากเลขรวม`;
+ if(st<=0||spd<=0||av<=0){el.innerHTML='<p class="empty">ใส่ SPD กับ AV ให้มากกว่า 0</p>';return}
+ const warn=!has?`<p class="warn">ยังไม่ได้ใส่ SPD จากหน้า stats เลขข้างล่างคิดจาก base ${c.spd} ไปก่อน</p>`:st<c.spd?`<p class="warn">${f1(st)} ต่ำกว่า base ${c.spd} ลองเช็กว่าใส่เลขรวม ไม่ใช่เลข + ข้างๆ</p>`:'';
+ const head=!add?'':`<p>${f1(st)}${p?` + ${f1(c.spd*p/100)} (${f1(p)}% ของ base ${c.spd})`:''}${f?` + ${f1(f)}`:''} = ${f1(spd)}</p>`;
+ if(c.id===FV){el.innerHTML=warn+fever(v,spd,av,head);return}
+ const next=a=>{const n=turns(spd,a)+1,need=n*1e4/a;return {n,need,more:need-spd}},n0=turns(spd,av),A=advs(v),w=spd*av/1e4,sum=A.reduce((x,y)=>x+y,0),n=A.length?withAdv(w,A):n0;
+ const nd=walk(n+1,A)*1e4/av,x={n:n+1,need:nd},fl=q=>String(+(Math.floor(q*100+1e-6)/100).toFixed(2));
+ const when=Array.from({length:Math.min(n,12)},(_,k)=>f1((k+1)*1e4/spd)).join(', ')+(n>12?' ...':'');
+ el.innerHTML=warn+`<div class="out"><div><b>${f1(spd)}</b><span>SPD ในไฟต์</span></div><div><b>${f1(1e4/spd)}</b><span>AV ต่อ 1 เทิร์น</span></div><div><b>${n} ครั้ง</b><span>ใน ${f1(av)} AV${A.length?' รวมเร่งแล้ว':''}</span></div></div>
+ <div class="how">${head}${A.length?`<p>ถ้าไม่เร่งได้ ${n0} ครั้ง เร่งรวม ${f1(sum*100)}% ${n>n0?`เลยได้ ${n} ครั้ง`:`ยังได้ ${n} ครั้งเท่าเดิม`} (${fl(w)} + ${fl(sum)} = ${fl(w+sum)} เทิร์น)</p>${Math.floor(w+sum+1e-9)>n?'<p>เร่งเยอะเกินคิวที่เหลือ บางส่วนเลยเสียเปล่า</p>':''}`:n?`<p>ถึงคิวที่ AV ${when}</p>`:''}
+ <p>อยากได้ ${x.n} ครั้งใน ${f1(av)} AV ต้องมี SPD ในไฟต์ ${up(x.need)}${add?` หรือหน้า stats ${up(Math.max(0,x.need-add))}`:''}</p>${A.length?'<p>ตารางข้างล่างยังไม่รวมเร่ง</p>':''}${c.id==='robin'?'<p>นับเฉพาะตอนไม่ได้ร้องเพลง ระหว่าง Concerto เธอไม่มีเทิร์นของตัวเอง</p>':''}</div>
+ <table class="av5"><thead><tr><th>ถึง AV</th><th>ได้เล่น</th><th>ได้เพิ่มอีกครั้ง</th></tr></thead><tbody>${AVS.map((a,k)=>`<tr><td>${a}<small>${k?(k+1)+' รอบ':'รอบแรก'}</small></td><td><b>${turns(spd,a)} ครั้ง</b></td><td>SPD +${up(next(a).more)}<small>รวม ${up(next(a).need)}</small></td></tr>`).join('')}</tbody></table>`;
+}
+const setS=(k,v)=>{const c=who();if(!c)return;if(k==='c')S.c=v;else if(k==='av')S.av=v;else S.by[c.id]={...val(c),[k]:v};store.set('hsr-spd',JSON.stringify(S))};
+function show(top){
+ const c=D.find(c=>c.id===id()),wide=matchMedia('(min-width:860px)').matches;
+ $('t1').setAttribute('aria-pressed',mode==='one');$('t2').setAttribute('aria-pressed',mode==='cmp');$('t3').setAttribute('aria-pressed',mode==='gl');$('t4').setAttribute('aria-pressed',mode==='spd');
+ list();
+ const m=$('main'),bk='<div class="hero" style="padding-block:10px"><div class="bar" style="margin:0"><button id="back">กลับ</button></div></div>';
+ if(mode==='cmp')m.innerHTML=(wide?'':bk)+cmp();else if(mode==='gl')m.innerHTML=(wide?'':bk)+gl();
+ else if(mode==='spd'){m.innerHTML=(wide&&!ret?'':bk)+sp();out()}
+ else if(c||wide)m.innerHTML=one(c||D.find(c=>pins.includes(c.id))||D[0]);
+ document.body.classList.toggle('open',mode!=='one'||!!c);
+ if(top){m.scrollTop=0;scrollTo(0,0)}
+}
+const go=i=>{mode='one';if(id()===i)show(1);else location.hash=i};
+let listY=0;
+$('list').onclick=e=>{const b=e.target.closest('[data-id]');if(b){listY=scrollY;go(b.dataset.id)}};
+$('main').onclick=e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.tx){full=b.dataset.tx==='en';store.set('hsr-text',full?'en':'th');need();show()}
+ else if(b.dataset.bv){bv=+b.dataset.bv;if(!bv||bw===bv)bw=0;need();show()}
+ else if(b.dataset.lv){lv=+b.dataset.lv;show(1)}
+ else if(b.dataset.id)go(b.dataset.id);
+ else if(b.dataset.av){setS('av',b.dataset.av);$('s-av').value=b.dataset.av;out()}
+ else if(b.id==='calc'){const c=D.find(c=>c.id===id())||D.find(c=>pins.includes(c.id))||D[0];setS('c',c.id);mode='spd';ret=true;show(1)}
+ else if(b.id==='back'&&mode==='spd'&&ret){mode='one';ret=false;show(1)}
+ else if(b.id==='back'){mode='one';history.replaceState(null,'','#');show();scrollTo(0,listY)}
+ else if(b.id==='pin'){const i=id()||(D.find(c=>pins.includes(c.id))||D[0]).id;pins=pins.includes(i)?pins.filter(p=>p!==i):[...pins,i];store.set('hsr-pins',JSON.stringify(pins));if(!id())history.replaceState(null,'','#'+i);show()}
+};
+$('t1').onclick=()=>{mode='one';show(1)};$('t2').onclick=()=>{mode='cmp';show(1)};$('t3').onclick=()=>{mode='gl';show(1)};
+$('t4').onclick=()=>{mode='spd';ret=false;if(D.some(c=>c.id===id()))setS('c',id());show(1)};
+$('main').oninput=e=>{const k=e.target.dataset.k;if(k&&k!=='c'){setS(k,e.target.value);out()}};
+$('main').onchange=e=>{if(e.target.dataset.bw){bw=+e.target.value;show()}if(e.target.dataset.k==='dp'){setS('dp',e.target.value);out()}if(e.target.dataset.k==='c'){setS('c',e.target.value);show()}};
+$('fo').onclick=()=>{only=!only;$('fo').setAttribute('aria-pressed',only);if(mode==='cmp')show();else list()};
+$('q').oninput=$('fe').onchange=$('fp').onchange=()=>{if(mode==='cmp')show();else list()};
+addEventListener('hashchange',()=>{mode='one';show(1)});
+$('fe').innerHTML+=EL.map(x=>`<option value="${x}">${TH[x]} (${x})</option>`).join('');$('fp').innerHTML+=PA.map(x=>`<option>${x}</option>`).join('');
+Promise.all([fetch('chars.json').then(r=>r.json()),fetch('old-index.json').then(r=>r.ok?r.json():{}).catch(()=>({}))]).then(([j,old])=>{
+ todo=j.filter(c=>c.todo).map(c=>c.n);D=j.filter(c=>!c.todo);for(const c of D)if(old[c.id])c.o=old[c.id];
+ // รุ่นแรกเติม base ไว้ให้ในช่อง SPD เอาออกครั้งเดียว เลขที่ใส่เองอยู่ครบ
+ if(S.v!==2){for(const c of D)if(S.by[c.id]&&num(S.by[c.id].st)===c.spd)S.by[c.id].st='';S.v=2}
+ pins=Array.isArray(pins)?pins:D.filter(c=>c.pin).map(c=>c.id);if(full)loadF();show();
+}).catch(()=>{$('count').textContent='โหลดข้อมูลไม่ขึ้น ลองรีเฟรชอีกที'});
+}
+</script></body></html>
