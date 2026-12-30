@@ -112,6 +112,14 @@ body:not(.open) main{display:none}
 .old .on .en{margin:0}kbd{font-family:inherit;font-size:.86em;font-weight:600;color:var(--ink);background:var(--up);border-radius:5px;padding:1px 6px;white-space:nowrap}
 .sec>h4{margin:18px 0 6px;font-size:15px;font-weight:600;color:var(--dim)}
 .cmp .en{grid-column:2}@media(max-width:520px){.cmp .en{grid-column:1}}
+.bf h4{margin:16px 0 0;font-size:15px;font-weight:600;color:var(--el)}
+.b{padding:10px 0;border-top:1px solid var(--line)}h4+.b{border-top:0}
+.b>div{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 14px}
+.b span{font-weight:600;line-height:1.4}.b b{font-size:19px;font-weight:700;line-height:1.4;margin-inline-start:auto;text-align:end;font-variant-numeric:tabular-nums}
+.b p{color:var(--dim);font-size:14px;line-height:1.5}
+.b .u{margin-top:6px;padding:7px 12px;background:var(--pane);border-radius:8px}.b .u b{font-size:16px;color:var(--el)}
+.mb{font-style:normal;font-size:13px;font-weight:600;line-height:20px;padding:0 7px;margin-inline-end:7px;border-radius:6px;background:var(--ink);color:#141416;white-space:nowrap}
+.up{margin-top:8px;padding:7px 12px;background:var(--pane);border-radius:8px;font-size:15px;line-height:1.5}.up b{color:var(--el);font-weight:600}
 .home{display:inline-flex;align-items:center;min-height:44px;color:var(--dim);font-size:15px}
 .bo{white-space:nowrap}ht-ver .pick button{font-size:15px}
 </style></head><body>
@@ -158,6 +166,7 @@ const G=[
 ['Sharp DMG / Gash / Maim / Laceration','ของสาย Armorer ตีสะสม Gash แล้วระเบิดเป็น Maim ติดคริแล้วใช้ Laceration DMG แทน CRIT DMG'],
 ['Windswept / Contamination / Vortex','สถานะของธาตุลม ผสมกับธาตุอื่นแล้วเปลี่ยนเป็นดาเมจตามธาตุนั้น'],
 ['PEN Ratio / เจาะ DEF / เจาะ RES','ลดเกราะหรือความต้านทานของศัตรูตอนคิดดาเมจ คูณแยกจาก DMG%'],
+['สรุปบัฟ','ยอดรวมหลังบวกหรือคูณให้แล้ว คำว่าสูงสุดคือยอดตอนทำเงื่อนไขข้างใต้ครบ'],
 ['ATK ตั้งต้น','ค่าในหน้าสเตตัสก่อนเข้าไฟต์ ไม่นับบัฟที่ได้ในไฟต์'],
 ['เข้าไฟต์ได้...','ใน Investigation Zone ส่วนใหญ่ได้อีกรอบทุก 180 วิ'],
 ['Potential','อัปเกรดเพิ่มของตัวเก่าบางตัว ในหน้านี้เขียนที่ระดับเต็ม']];
@@ -289,28 +298,42 @@ function stats(c){
 const pc=n=>n?num(n)+'%':'-';
 const mults=c=>c.x?`<details><summary>ตัวคูณทุกท่า (Lv.12)</summary><table class="mt"><thead><tr><th>ท่า</th><th>ดาเมจ</th><th>Daze</th></tr></thead><tbody>${c.x.map(([n,m])=>m.length===1&&!m[0][0]?`<tr><td>${X(n)}</td><td>${pc(m[0][1])}</td><td>${pc(m[0][2])}</td></tr>`:`<tr><th colspan="3">${X(n)}</th></tr>`+m.map(r=>`<tr><td>${X(r[0]||'หลัก')}</td><td>${pc(r[1])}</td><td>${pc(r[2])}</td></tr>`).join('')).join('')}</tbody></table></details>`:'';
 const inline=(c,n)=>{const r=(c.x||[]).filter(x=>n.split(' + ').includes(x[0]));if(r.length!==1||r[0][1].length!==1||!r[0][1][0][1])return '';return `<p class="mu">ดาเมจ ${pc(r[0][1][0][1])} · Daze ${pc(r[0][1][0][2])}</p>`};
+// สรุปบัฟ: c.g มาจาก buffs.txt เป็น [M, กลุ่ม, ชื่อ, ยอด, เงื่อนไข, ยอดก่อนหน้า]
+const BG=[['t','ทั้งทีมได้'],['o','เพื่อนบางคนได้'],['e','ศัตรูโดน ใครตีก็ได้ผล'],['s','ตัวเองได้คนเดียว']],BW={t:'ทั้งทีม',o:'เพื่อนบางคน',e:'ศัตรู',s:'ตัวเอง'};
+const ML=m=>m==='p'?'Potential':'M'+m,MX=/^สูงสุด /;
+const ch=r=>MX.test(r[5])&&MX.test(r[3])?r[5]+' → '+r[3].replace(MX,''):r[5]+' → '+r[3];
+function buff(c){
+ if(!c.g)return '';
+ const w=r=>r[4]?`<p>${X(r[4])}</p>`:'',grp=([k,t])=>{const l=c.g.filter(r=>r[1]===k),top=l.filter(r=>!r[5]);if(!l.length)return '';
+  return `<h4>${t}</h4>`+top.map(r=>`<div class="b"><div><span>${r[0]==='0'?'':`<i class="mb">${ML(r[0])}</i>`}${X(r[2])}</span><b>${X(r[3])}</b></div>${w(r)}${l.filter(q=>q[5]&&q[2]===r[2]).map(q=>`<div class="u"><span><i class="mb">${ML(q[0])}</i></span><b>${X(ch(q))}</b>${w(q)}</div>`).join('')}</div>`).join('')};
+ const give=c.g.filter(r=>r[1]!=='s'),now=give.some(r=>r[0]==='0'),self=grp(BG[3]);
+ return `<section class="sec bf"><h3>สรุปบัฟ</h3><p class="hint">ยอดรวมตอน Core เต็มและความสามารถเสริมทำงาน (${X(c.ab[0])})</p>${c.gn?`<p class="note">${X(c.gn)}</p>`:''}${now?'':`<p class="note">${give.length?`ถ้ายังไม่มี M ตัวนี้ไม่แจกบัฟให้ทีม เริ่มมีตอน ${ML(give[0][0])}`:'ตัวนี้ไม่แจกบัฟให้ทีมเลย มีแต่บัฟตัวเอง'}</p>`}${BG.slice(0,3).map(grp).join('')}${now&&self?`<details><summary>บัฟที่ตัวเองได้คนเดียว</summary>${self.replace(/^<h4>.*?<\/h4>/,'')}</details>`:self}</section>`;
+}
+const ups=(c,m)=>(c.g||[]).filter(r=>r[5]&&r[0]===String(m)),upt=r=>`${r[2]} (${BW[r[1]]}) ${ch(r)}`;
+const up=(c,m)=>ups(c,m).map(r=>`<p class="up">${X(r[2])} (${BW[r[1]]}) <b>${X(ch(r))}</b></p>`).join('');
+const cm=c=>{const e=c.m[lv-1];return [e[0],[e[1],...ups(c,lv).map(upt)].join('|')]};
 const LVUP='เลเวลสกิล (Basic, Dodge, Assist, Special, Chain) +2';
-const thOne=c=>` <section class="sec"><h3>Mindscape</h3>${c.m.map((e,i)=>e?`<div class="e"><b>M${i+1}</b><div><h4>${X(e[0])}</h4>${T(e[1])}</div></div>`:`<div class="e lv"><b>M${i+1}</b><p>${LVUP}</p></div>`).join('')}</section>
+const thOne=c=>` <section class="sec"><h3>Mindscape</h3>${c.m.map((e,i)=>e?`<div class="e"><b>M${i+1}</b><div><h4>${X(e[0])}</h4>${T(e[1])}${up(c,i+1)}</div></div>`:`<div class="e lv"><b>M${i+1}</b><p>${LVUP}</p></div>`).join('')}</section>
  <section class="sec"><h3>Core Skill</h3><p class="hint">ที่เลเวลสูงสุด</p>${T(c.c)}</section>
  <section class="sec"><h3>ความสามารถเสริม</h3><p class="hint">ทำงานเมื่อ${X(c.ab[0])}</p>${T(c.ab[1])}</section>
  <section class="sec"><h3>สกิล</h3>${c.k.map(k=>`<div class="k"><h4>${X(k[0])}</h4>${T(k[1])}${inline(c,k[0])}</div>`).join('')}${mults(c)}</section>
- ${c.p?`<section class="sec"><h3>Potential</h3><p class="hint">ที่ระดับเต็ม</p>${T(c.p)}</section>`:''}`;
+ ${c.p?`<section class="sec"><h3>Potential</h3><p class="hint">ที่ระดับเต็ม</p>${T(c.p)}${up(c,'p')}</section>`:''}`;
 function fullOne(c){
  if(!F)return wait();
  const f=FA[c.id]||F[c.id];if(!f)return '<section class="sec"><p class="empty">ตัวนี้ยังไม่มีข้อความอังกฤษ ดูสรุปไทยแทนได้</p></section>';
- return `<section class="sec"><h3>Mindscape</h3>${f.m.map((e,i)=>`<div class="e"><b>M${i+1}</b><div><h4 lang="en">${X(e[0])}</h4>${P(e[1])}</div></div>`).join('')}</section>
+ return `<section class="sec"><h3>Mindscape</h3>${f.m.map((e,i)=>`<div class="e"><b>M${i+1}</b><div><h4 lang="en">${X(e[0])}</h4>${P(e[1])}${up(c,i+1)}</div></div>`).join('')}</section>
  <section class="sec"><h3>Core Skill</h3><p class="hint">ที่เลเวลสูงสุด</p><div class="k"><h4 lang="en">${X(f.c[0])}</h4>${P(f.c[1])}</div></section>
  <section class="sec"><h3>Additional Ability</h3>${P(f.ab)}</section>
  <section class="sec"><h3>Skills</h3>${f.k.map(([g,l])=>l.length?`<h4 lang="en">${SG[g]}</h4>`+l.map(k=>`<div class="k"><h4 lang="en">${X(k[0])}</h4>${P(k[1])}${inline(c,k[0])}</div>`).join(''):'').join('')}${mults(c)}</section>
- ${f.p?`<section class="sec"><h3>Potential</h3><p class="hint">ที่ระดับเต็ม</p>${P(f.p)}</section>`:''}${f.src?`<section class="sec"><p class="note">ข้อความอังกฤษตัวนี้อ่านจาก gachabase (ข้อมูลเกมฝั่งเบต้า 3.5.3)${c.b?' ยังไม่ใช่ฉบับที่ปล่อยจริง':''}</p></section>`:''}`;
+ ${f.p?`<section class="sec"><h3>Potential</h3><p class="hint">ที่ระดับเต็ม</p>${P(f.p)}${up(c,'p')}</section>`:''}${f.src?`<section class="sec"><p class="note">ข้อความอังกฤษตัวนี้อ่านจาก gachabase (ข้อมูลเกมฝั่งเบต้า 3.5.3)${c.b?' ยังไม่ใช่ฉบับที่ปล่อยจริง':''}</p></section>`:''}`;
 }
 function one(c){
  const p=pins.includes(c.id);if(c.auto&&!F&&!ferr&&!loadF.on){loadF.on=1;loadF()}
  return `<div data-el="${X(c.el)}"><header class="hero"><div class="bar"><button class="back" id="back">กลับ</button><button id="pin" aria-pressed="${p}">${p?'เลิกปัก':'ปักไว้บนสุด'}</button></div>
- <div class="who">${av(c)}<h2>${X(c.n)}</h2></div><div class="meta" style="margin-top:10px">${X(TH[c.el]||c.el)} · ${X(SP[c.sp]||c.sp)} · แรงก์ ${X(c.r)}</div>${c.fa?`<div class="meta">${X(c.fa)}</div>`:''}<p>${X(c.s)}</p>${c.b?`<div class="beta">${X(c.b[1])}</div>`:''}</header>${c.auto?'':sw()}${picker(c)}${HT.top(c)}${at(1)&&has(c)&&c.o[1].includes(at(1))?oldView(c)+foot()+'</div>':`${full||c.auto?fullOne(c):thOne(c)}${stats(c)}${c.nt?`<section class="sec">${c.nt.split('|').map(x=>`<p class="note">${X(x)}</p>`).join('')}</section>`:''}${foot()}</div>`}`;
+ <div class="who">${av(c)}<h2>${X(c.n)}</h2></div><div class="meta" style="margin-top:10px">${X(TH[c.el]||c.el)} · ${X(SP[c.sp]||c.sp)} · แรงก์ ${X(c.r)}</div>${c.fa?`<div class="meta">${X(c.fa)}</div>`:''}<p>${X(c.s)}</p>${c.b?`<div class="beta">${X(c.b[1])}</div>`:''}</header>${c.auto?'':sw()}${picker(c)}${HT.top(c)}${at(1)&&has(c)&&c.o[1].includes(at(1))?oldView(c)+foot()+'</div>':`${buff(c)}${full||c.auto?fullOne(c):thOne(c)}${stats(c)}${c.nt?`<section class="sec">${c.nt.split('|').map(x=>`<p class="note">${X(x)}</p>`).join('')}</section>`:''}${foot()}</div>`}`;
 }
 const cmp=()=>`<section class="sec"><h3>เทียบ M${lv} ทุกตัว</h3><div class="pick">${[1,2,4,6].map(n=>`<button data-lv="${n}" aria-pressed="${n===lv}">M${n}</button>`).join('')}</div>${sw()}<p class="hint">M3 กับ M5 ทุกตัวได้เลเวลสกิล +2 เหมือนกัน</p>
- ${full?fullCmp():hit().map(c=>{const e=c.m[lv-1];return `<button class="cmp" data-el="${X(c.el)}" data-id="${X(c.id)}"><span class="nm">${av(c)}<span><b>${X(c.n)}</b>${c.b?'<br>'+bt(c):''}</span></span><strong>${X(e[0])}</strong>${e[1]?T(e[1]):'<span>ยังไม่มีสรุปไทย</span>'}</button>`}).join('')||'<p class="empty">ไม่มีตัวที่ตรงกับตัวกรอง</p>'}</section>${foot()}`;
+ ${full?fullCmp():hit().map(c=>{const e=cm(c);return `<button class="cmp" data-el="${X(c.el)}" data-id="${X(c.id)}"><span class="nm">${av(c)}<span><b>${X(c.n)}</b>${c.b?'<br>'+bt(c):''}</span></span><strong>${X(e[0])}</strong>${e[1]?T(e[1]):'<span>ยังไม่มีสรุปไทย</span>'}</button>`}).join('')||'<p class="empty">ไม่มีตัวที่ตรงกับตัวกรอง</p>'}</section>${foot()}`;
 function fullCmp(){
  if(!F)return wait();
  return hit().map(c=>{const f=FA[c.id]||F[c.id],e=f&&f.m[lv-1];return `<button class="cmp" data-el="${X(c.el)}" data-id="${X(c.id)}"><span class="nm">${av(c)}<span><b>${X(c.n)}</b>${c.b?'<br>'+bt(c):''}</span></span>${e?`<strong lang="en">${X(e[0])}</strong>${P(e[1])}`:'<strong>ยังไม่มีข้อความอังกฤษ</strong>'}</button>`}).join('')||'<p class="empty">ไม่มีตัวที่ตรงกับตัวกรอง</p>';
