@@ -221,7 +221,7 @@ const newest=c=>c.b?`V${c.o[1].at(-1)} (ล่าสุด)`:'ตัวจริ
 function picker(c){
  if(!c.o)return '';
  const [p,v]=c.o,l=v.at(-1);
- if(!has(c))return `<section class="sec"><h3>เบต้า ${X(p)}</h3><p class="hint">ตอนนี้มีแค่ V${l} ยังไม่มีเวอร์ชันอื่นให้เทียบ</p></section>`;
+ if(!has(c))return c.u&&c.u.h?'':`<section class="sec"><h3>เบต้า ${X(p)}</h3><p class="hint">ตอนนี้มีแค่ V${l} ยังไม่มีเวอร์ชันอื่นให้เทียบ</p></section>`;
  const gap=Array.from({length:l},(_,i)=>i+1).filter(i=>!v.includes(i));
  return `<section class="sec"><h3>เทียบกับเบต้า ${X(p)}</h3><p class="hint">กดเวอร์ชันเพื่อดูว่าต่างจาก${newest(c)}ตรงไหน</p><div class="pick av4" role="group" aria-label="เวอร์ชัน"><button data-bv="0" aria-pressed="${!bv}">${c.b?'หน้าปัจจุบัน':'ตัวจริง'}</button>${v.map(n=>`<button data-bv="${n}" aria-pressed="${n===bv}">V${n}</button>`).join('')}</div>${gap.length||!c.b&&l<5?`<p class="hint">เก็บได้แค่ ${v.map(n=>'V'+n).join(', ')} ต้นทางไม่มีเวอร์ชันอื่นของแพตช์นี้</p>`:''}</section>`;
 }
