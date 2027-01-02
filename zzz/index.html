@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ZZZ ตัวไหนทำไรได้</title>
 <link rel="icon" href="img/ye-shunguang.webp">
-<meta name="description" content="Zenless Zone Zero agent guide in plain Thai. Pick an agent to read the core skill, additional ability, skills with Lv.12 multipliers, Mindscape M1 to M6 and Lv.60 stats. A switch shows the full English in-game text instead of the Thai summary. A compare view lists one Mindscape level for every agent. Unreleased agents sit in their own beta group. Agents released since 1.1 keep their old beta versions (V1, V2, V3), which can be compared with the live kit or each other, with changes highlighted. Dark page, made for phone and tablet.">
+<meta name="description" content="Zenless Zone Zero agent guide in plain Thai. Pick an agent to read the core skill, additional ability, skills with Lv.12 multipliers, Mindscape M1 to M6, Lv.60 stats and the signature W-Engine from R1 to R5. A switch shows the full English in-game text instead of the Thai summary. A compare view lists one Mindscape level for every agent. Unreleased agents sit in their own beta group. Agents released since 1.1 keep their old beta versions (V1, V2, V3), which can be compared with the live kit or each other, with changes highlighted. Dark page, made for phone and tablet.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -121,6 +121,9 @@ main>div[data-el]{display:flex;flex-direction:column}.hero,.sw{order:-2}.bf{orde
 .b .u{margin-top:6px;padding:7px 12px;background:var(--pane);border-radius:8px}.b .u b{font-size:16px;color:var(--el)}
 .mb{font-style:normal;font-size:13px;font-weight:600;line-height:20px;padding:0 7px;margin-inline-end:7px;border-radius:6px;background:var(--ink);color:#141416;white-space:nowrap}
 .up{margin-top:8px;padding:7px 12px;background:var(--pane);border-radius:8px;font-size:15px;line-height:1.5}.up b{color:var(--el);font-weight:600}
+.wp{order:-1}.wp .pick{margin:14px 0 0}.wp .en{margin-top:12px}.wp h4[lang]{margin:0;font-size:18px;color:var(--ink);line-height:1.4}.wp .wn{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
+.wp .n{font-style:normal;font-weight:600;color:var(--ink);white-space:nowrap}.wp .n s{text-decoration:none;font-weight:500;font-size:.8em;color:var(--dim)}.wp .en .n{color:var(--el)}
+.wp .bo{display:inline-block;font-size:13px;font-weight:500}
 .home{display:inline-flex;align-items:center;min-height:44px;color:var(--dim);font-size:15px}
 .bo{white-space:nowrap}ht-ver .pick button{font-size:15px}
 </style></head><body>
@@ -168,6 +171,7 @@ const G=[
 ['Windswept / Contamination / Vortex','สถานะของธาตุลม ผสมกับธาตุอื่นแล้วเปลี่ยนเป็นดาเมจตามธาตุนั้น'],
 ['PEN Ratio / เจาะ DEF / เจาะ RES','ลดเกราะหรือความต้านทานของศัตรูตอนคิดดาเมจ คูณแยกจาก DMG%'],
 ['สรุปบัฟ','ยอดรวมหลังบวกหรือคูณให้แล้ว คำว่าสูงสุดคือยอดตอนทำเงื่อนไขข้างใต้ครบ'],
+['อาวุธประจำตัว (W-Engine)','ของที่ทำมาให้ตัวนั้นโดยเฉพาะ เหมือน Light Cone ประจำตัวของ HSR เอฟเฟกต์ทำงานเมื่อคนใส่เป็นสายเดียวกับอาวุธ R1 ถึง R5 คือขั้นที่ได้จากอาวุธซ้ำ'],
 ['ATK ตั้งต้น','ค่าในหน้าสเตตัสก่อนเข้าไฟต์ ไม่นับบัฟที่ได้ในไฟต์'],
 ['เข้าไฟต์ได้...','ใน Investigation Zone ส่วนใหญ่ได้อีกรอบทุก 180 วิ'],
 ['Potential','อัปเกรดเพิ่มของตัวเก่าบางตัว ในหน้านี้เขียนที่ระดับเต็ม']];
@@ -288,7 +292,7 @@ function oldEn({c,r,me,to,live,nm,end,V,A,B,lb,diff,eq,sd}){
  ${diff.map(k=>box(lb[k],L?f(k,A):T(A[k]),R?f(k,B):T(B[k]))).join('')}
  ${eq.length?`<details><summary>ส่วนที่สรุปไว้เหมือนกัน ${eq.length} ส่วน</summary>${eq.map(k=>`<div class="k"><h4>${X(lb[k])}</h4>${f(k,A)}</div>`).join('')}</details>`:''}`;
 }
-const foot=()=>foot0()+HT.foot(),foot0=()=>`<div class="foot"><p>ยังไม่ได้ใส่: ${X(TODO.join(', '))}</p><p>เขียนสรุปใหม่จากข้อความสกิลในเกมเวอร์ชัน 3.4 ที่เก็บไว้ใน ZZZ Optimizer (frzyc) เทียบกับ Prydwen ส่วน Robin กับ Sunbringer มาจาก Prydwen และ zzz-build.com</p><p>ฉบับเต็ม (EN) คือข้อความอังกฤษในเกมทุกคำ จาก ZZZ Optimizer ยกเว้น Robin, Sunbringer และตัวที่ยังไม่ปล่อย อ่านจาก gachabase ส่วนเบต้าเก่ามีฉบับเต็มแค่ ${Object.keys(BE).map(i=>X((D.find(c=>c.id===i)||{}).n||i)).join(', ')||'Ye Shunguang'} แปลเองจากข้อความจีน</p><p>ตัวที่ยังไม่ปล่อย: Kafka จาก zzz-build.com ตัวอื่นจาก gachabase ใช้เบต้าล่าสุดที่เก็บไว้ ค่าอาจเปลี่ยนก่อนปล่อย</p><p>เบต้าเก่ามี ${D.filter(c=>c.o).length} ตัว ตั้งแต่แพตช์ 1.1 จาก gachabase ต้นทางไม่มีของ 1.0, 1.4 และ 1.6 ส่วน 1.3 มีรอบเดียว และ 1.5 มีแค่ช่วงต้น</p><p>รูปตัวละคร © COGNOSPHERE / HoYoverse</p></div>`;
+const foot=()=>foot0()+HT.foot(),foot0=()=>`<div class="foot"><p>ยังไม่ได้ใส่: ${X(TODO.join(', '))}</p><p>เขียนสรุปใหม่จากข้อความสกิลในเกมเวอร์ชัน 3.4 ที่เก็บไว้ใน ZZZ Optimizer (frzyc) เทียบกับ Prydwen ส่วน Robin กับ Sunbringer มาจาก Prydwen และ zzz-build.com</p><p>อาวุธประจำตัวมาจากข้อความในเกมที่เก็บไว้ใน ZZZ Optimizer ค่าที่ Lv.60 ส่วนของ Kafka, Robin กับ Sunbringer มาจาก Prydwen และของ Cecilia กับ Hugie มาจาก gachabase (เบต้า 3.5.3)</p><p>ฉบับเต็ม (EN) คือข้อความอังกฤษในเกมทุกคำ จาก ZZZ Optimizer ยกเว้น Robin, Sunbringer และตัวที่ยังไม่ปล่อย อ่านจาก gachabase ส่วนเบต้าเก่ามีฉบับเต็มแค่ ${Object.keys(BE).map(i=>X((D.find(c=>c.id===i)||{}).n||i)).join(', ')||'Ye Shunguang'} แปลเองจากข้อความจีน</p><p>ตัวที่ยังไม่ปล่อย: Kafka จาก zzz-build.com ตัวอื่นจาก gachabase ใช้เบต้าล่าสุดที่เก็บไว้ ค่าอาจเปลี่ยนก่อนปล่อย</p><p>เบต้าเก่ามี ${D.filter(c=>c.o).length} ตัว ตั้งแต่แพตช์ 1.1 จาก gachabase ต้นทางไม่มีของ 1.0, 1.4 และ 1.6 ส่วน 1.3 มีรอบเดียว และ 1.5 มีแค่ช่วงต้น</p><p>รูปตัวละคร © COGNOSPHERE / HoYoverse</p></div>`;
 const STL=[['hp','HP'],['atk','ATK'],['def','DEF'],['impact','Impact'],['cr','CRIT Rate','%'],['cd','CRIT DMG','%'],['am','Anomaly Mastery'],['ap','Anomaly Prof.'],['pen','PEN Ratio','%'],['er','Energy Regen']];
 const num=n=>Number(n).toLocaleString('en-US',{maximumFractionDigits:2});
 function stats(c){
@@ -309,6 +313,19 @@ function buff(c){
   return `<h4>${t}</h4>`+top.map(r=>`<div class="b"><div><span>${r[0]==='0'?'':`<i class="mb">${ML(r[0])}</i>`}${X(r[2])}</span><b>${X(r[3])}</b></div>${w(r)}${l.filter(q=>q[5]&&q[2]===r[2]).map(q=>`<div class="u"><span><i class="mb">${ML(q[0])}</i></span><b>${X(ch(q))}</b>${w(q)}</div>`).join('')}</div>`).join('')};
  const give=c.g.filter(r=>r[1]!=='s'),now=give.some(r=>r[0]==='0'),self=grp(BG[3]);
  return `<section class="sec bf"><h3>สรุปบัฟ</h3><p class="hint">ยอดรวมตอน Core เต็มและความสามารถเสริมทำงาน (${X(c.ab[0])})</p>${c.gn?`<p class="note">${X(c.gn)}</p>`:''}${now?'':`<p class="note">${give.length?`ถ้ายังไม่มี M ตัวนี้ไม่แจกบัฟให้ทีม เริ่มมีตอน ${ML(give[0][0])}`:'ตัวนี้ไม่แจกบัฟให้ทีมเลย มีแต่บัฟตัวเอง'}</p>`}${BG.slice(0,3).map(grp).join('')}${now&&self?`<details><summary>บัฟที่ตัวเองได้คนเดียว</summary>${self.replace(/^<h4>.*?<\/h4>/,'')}</details>`:self}</section>`;
+}
+// อาวุธประจำตัว: c.w มาจาก weapons.txt กับ src/weapons.json, {3} ในข้อความคือ w.v[3] = เลข R1 ถึง R5
+let wr=1;
+const wt=(w,s)=>X(s).replace(/\{(\d+)\}/g,(_,i)=>{const v=w.v[i];return `<i class="n">${v[wr-1]}${wr<5?`<s> → ${v[4]}</s>`:''}</i>`});
+function weapon(c){
+ const w=c.w;if(!w)return '<section class="sec wp"><h3>อาวุธประจำตัว</h3><p class="note">ยังไม่ได้ใส่ข้อมูลอาวุธประจำตัวของตัวนี้</p></section>';
+ const one='<i class="bo">ในทีมมีผลได้อันเดียว</i>',grp=([k,t])=>{const l=w.t.filter(r=>r[0]===k),all=l.every(r=>r[4]);if(!l.length)return '';
+  return `<h4>${t} ${all?one:''}</h4>`+l.map(r=>`<div class="b"><div><span>${X(r[1])}</span><b>${wt(w,r[2])}</b></div><p>${wt(w,r[3])}${r[4]&&!all?' '+one:''}</p></div>`).join('')};
+ const team=BG.slice(0,3).map(grp).join('');
+ return `<section class="sec wp"><h3>อาวุธประจำตัว</h3><div class="wn"><h4 lang="en">${w.n?X(w.n):'ยังไม่มีชื่อในข้อมูลเบต้า'}</h4>${w.z&&c.b?'<i class="bt">เบต้า</i>':''}</div>${w.z?`<p class="hint">${c.b?'ยังไม่ปล่อย ตัวเลขอาจเปลี่ยน':'ข้อมูลนี้อ่านไว้ตอนเบต้า อาจไม่ตรงกับตัวจริง'}</p>`:''}
+ <div class="st"><div><span>${X(w.b[0])} หลัก Lv.60</span><b>${X(w.b[1])}</b></div><div><span>ค่ารอง ${X(w.s[0])}</span><b>${X(w.s[1])}</b></div></div>
+ <div class="pick" role="group" aria-label="ขั้นของอาวุธ">${[1,2,3,4,5].map(n=>`<button data-wr="${n}" aria-pressed="${n===wr}">R${n}</button>`).join('')}</div><p class="hint">${wr<5?`ตอนนี้โชว์ R${wr} เลขหลังลูกศรคือ R5`:'ตอนนี้โชว์ R5 ขั้นเต็ม'}${team?' ยังไม่ได้รวมในสรุปบัฟข้างบน':''}</p>
+ ${full?`<div class="en" lang="en">${w.en?`<p><b>${X(w.en)}</b></p>`:''}${wt(w,w.d).split('\n').map(l=>`<p>${l}</p>`).join('')}</div>${team}`:team+grp(BG[3])}</section>`;
 }
 const ups=(c,m)=>(c.g||[]).filter(r=>r[5]&&r[0]===String(m)),upt=r=>`${r[2]} (${BW[r[1]]}) ${ch(r)}`;
 const up=(c,m)=>ups(c,m).map(r=>`<p class="up">${X(r[2])} (${BW[r[1]]}) <b>${X(ch(r))}</b></p>`).join('');
@@ -331,7 +348,7 @@ function fullOne(c){
 function one(c){
  const p=pins.includes(c.id);if(c.auto&&!F&&!ferr&&!loadF.on){loadF.on=1;loadF()}
  return `<div data-el="${X(c.el)}"><header class="hero"><div class="bar"><button class="back" id="back">กลับ</button><button id="pin" aria-pressed="${p}">${p?'เลิกปัก':'ปักไว้บนสุด'}</button></div>
- <div class="who">${av(c)}<h2>${X(c.n)}</h2></div><div class="meta" style="margin-top:10px">${X(TH[c.el]||c.el)} · ${X(SP[c.sp]||c.sp)} · แรงก์ ${X(c.r)}</div>${c.fa?`<div class="meta">${X(c.fa)}</div>`:''}<p>${X(c.s)}</p>${c.b?`<div class="beta">${X(c.b[1])}</div>`:''}</header>${c.auto?'':sw()}${picker(c)}${HT.top(c)}${at(1)&&has(c)&&c.o[1].includes(at(1))?oldView(c)+foot()+'</div>':`${buff(c)}${full||c.auto?fullOne(c):thOne(c)}${stats(c)}${c.nt?`<section class="sec">${c.nt.split('|').map(x=>`<p class="note">${X(x)}</p>`).join('')}</section>`:''}${foot()}</div>`}`;
+ <div class="who">${av(c)}<h2>${X(c.n)}</h2></div><div class="meta" style="margin-top:10px">${X(TH[c.el]||c.el)} · ${X(SP[c.sp]||c.sp)} · แรงก์ ${X(c.r)}</div>${c.fa?`<div class="meta">${X(c.fa)}</div>`:''}<p>${X(c.s)}</p>${c.b?`<div class="beta">${X(c.b[1])}</div>`:''}</header>${c.auto?'':sw()}${picker(c)}${HT.top(c)}${at(1)&&has(c)&&c.o[1].includes(at(1))?oldView(c)+foot()+'</div>':`${buff(c)}${weapon(c)}${full||c.auto?fullOne(c):thOne(c)}${stats(c)}${c.nt?`<section class="sec">${c.nt.split('|').map(x=>`<p class="note">${X(x)}</p>`).join('')}</section>`:''}${foot()}</div>`}`;
 }
 const cmp=()=>`<section class="sec"><h3>เทียบ M${lv} ทุกตัว</h3><div class="pick">${[1,2,4,6].map(n=>`<button data-lv="${n}" aria-pressed="${n===lv}">M${n}</button>`).join('')}</div>${sw()}<p class="hint">M3 กับ M5 ทุกตัวได้เลเวลสกิล +2 เหมือนกัน</p>
  ${full?fullCmp():hit().map(c=>{const e=cm(c);return `<button class="cmp" data-el="${X(c.el)}" data-id="${X(c.id)}"><span class="nm">${av(c)}<span><b>${X(c.n)}</b>${c.b?'<br>'+bt(c):''}</span></span><strong>${X(e[0])}</strong>${e[1]?T(e[1]):'<span>ยังไม่มีสรุปไทย</span>'}</button>`}).join('')||'<p class="empty">ไม่มีตัวที่ตรงกับตัวกรอง</p>'}</section>${foot()}`;
@@ -355,6 +372,7 @@ $('list').onclick=e=>{const b=e.target.closest('[data-id]');if(b){listY=scrollY;
 $('main').onclick=e=>{
  const b=e.target.closest('button');if(!b)return;
  if(b.dataset.lv){lv=+b.dataset.lv;show(1)}
+ else if(b.dataset.wr){wr=+b.dataset.wr;show()}
  else if(b.dataset.id)go(b.dataset.id);
  else if(b.dataset.go){stay=1;go(b.dataset.go)}
  else if(b.dataset.tx){full=b.dataset.tx==='en';store.set('zzz-text',full?'en':'th');if(full&&!F)loadF();show()}

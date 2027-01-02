@@ -19,13 +19,14 @@ GitHub Action [`update.yml`](.github/workflows/update.yml) รันทุกพ
 | ค่าสเตตัสและตัวคูณท่าของ ZZZ | |
 | ป้ายบอกว่าตัวไหนยังไม่มีสรุปไทย หรือสรุปไทยเก่ากว่าเกม | |
 | | Light Cone ประจำตัวของ HSR (ตัวใหม่จะขึ้นว่ายังไม่มีข้อมูล) |
+| | อาวุธประจำตัวของ ZZZ (ตัวใหม่จะขึ้นว่ายังไม่ได้ใส่) |
 
 ถ้าดึงไม่ได้หรือข้อมูลขาด ของเดิมจะไม่ถูกแตะ และรอบนั้นขึ้นว่า failed ในแท็บ Actions
 
 ## ไฟล์
 
 - `index.html` หน้าแรก, `hsr/` กับ `zzz/` หน้าเว็บของแต่ละเกม, `auto.js` ส่วนที่อ่านข้อมูลที่ดึงเอง
-- เขียนมือ: `hsr/chars.json`, `zzz/agents.json` (สรุปไทย), `hsr/lc.json` (Light Cone ประจำตัว), `en.json`, `old.json`, `beta.json`, `beta-en.json`
+- เขียนมือ: `hsr/chars.json`, `zzz/agents.json` (สรุปไทย, `g` สรุปบัฟ, `w` อาวุธประจำตัว), `hsr/lc.json` (Light Cone ประจำตัว), `en.json`, `old.json`, `beta.json`, `beta-en.json`
 - Action สร้างเอง อย่าแก้มือ: `auto.json`, `auto-en.json`, `ver/`, `data/`
 - `tools/update.py` ดึงและสร้างข้อมูล, `tools/kits.py` แปลงไฟล์ต้นทาง, `tools/check.js` วาดทุกหน้าเช็กก่อนเก็บ, `tools/ids.json` จับคู่เลขตัวละครกับชื่อไฟล์
 
