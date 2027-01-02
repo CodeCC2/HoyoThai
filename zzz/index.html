@@ -123,7 +123,7 @@ main>div[data-el]{display:flex;flex-direction:column}.hero,.sw{order:-2}.bf{orde
 .up{margin-top:8px;padding:7px 12px;background:var(--pane);border-radius:8px;font-size:15px;line-height:1.5}.up b{color:var(--el);font-weight:600}
 .wp{order:-1}.wp .pick{margin:14px 0 0}.wp .en{margin-top:12px}.wp h4[lang]{margin:0;font-size:18px;color:var(--ink);line-height:1.4}.wp .wn{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
 .wp .n{font-style:normal;font-weight:600;color:var(--ink);white-space:nowrap}.wp .n s{text-decoration:none;font-weight:500;font-size:.8em;color:var(--dim)}.wp .en .n{color:var(--el)}
-.wp .bo{display:inline-block;font-size:13px;font-weight:500}
+.wp>h4{color:var(--el)}.wp .st{grid-template-columns:repeat(2,minmax(0,1fr));max-width:420px}.wp .hint{margin-top:8px}.wp .bo{display:inline-block;font-size:13px;font-weight:500}
 .home{display:inline-flex;align-items:center;min-height:44px;color:var(--dim);font-size:15px}
 .bo{white-space:nowrap}ht-ver .pick button{font-size:15px}
 </style></head><body>
@@ -316,7 +316,7 @@ function buff(c){
 }
 // อาวุธประจำตัว: c.w มาจาก weapons.txt กับ src/weapons.json, {3} ในข้อความคือ w.v[3] = เลข R1 ถึง R5
 let wr=1;
-const wt=(w,s)=>X(s).replace(/\{(\d+)\}/g,(_,i)=>{const v=w.v[i];return `<i class="n">${v[wr-1]}${wr<5?`<s> → ${v[4]}</s>`:''}</i>`});
+const wt=(w,s)=>X(s).replace(/\{(\d+)\}(%?)/g,(_,i,u)=>{const v=w.v[i];return `<i class="n">${v[wr-1]}${u}${wr<5?`<s> → ${v[4]}${u}</s>`:''}</i>`});
 function weapon(c){
  const w=c.w;if(!w)return '<section class="sec wp"><h3>อาวุธประจำตัว</h3><p class="note">ยังไม่ได้ใส่ข้อมูลอาวุธประจำตัวของตัวนี้</p></section>';
  const one='<i class="bo">ในทีมมีผลได้อันเดียว</i>',grp=([k,t])=>{const l=w.t.filter(r=>r[0]===k),all=l.every(r=>r[4]);if(!l.length)return '';
